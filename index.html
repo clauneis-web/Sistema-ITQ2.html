@@ -1079,6 +1079,80 @@
                     </div>
                 </section>
 
+                <!-- VIEW: PAINEL DE SEGURANÇA E ACESSOS TI (EXCLUSIVO ADMIN_TI) -->
+                <section id="view-ti" class="hidden space-y-6 fade-in">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- BLOCO 1: HISTÓRICO DE ÚLTIMOS LOGINS -->
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <h3 class="text-sm font-extrabold text-slate-900 uppercase flex items-center gap-2">
+                                        <i data-lucide="history" class="w-4 h-4 text-blue-800"></i> Últimos Acessos ao Portal
+                                    </h3>
+                                    <p class="text-xs text-slate-500">Registro automático de data, hora e perfil de entrada</p>
+                                </div>
+                                <select id="ti-filtro-perfil" onchange="renderizarPainelTI()" class="px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs font-bold text-slate-700">
+                                    <option value="todos">Todos os Perfis</option>
+                                    <option value="diretor">Diretor(a)</option>
+                                    <option value="secretario">Secretário(a)</option>
+                                    <option value="coordenador">Coordenador(a)</option>
+                                    <option value="admin_ti">Admin TI</option>
+                                    <option value="professor">Docentes</option>
+                                    <option value="aluno">Alunos</option>
+                                </select>
+                            </div>
+                            <div class="overflow-x-auto max-h-[420px] overflow-y-auto border border-slate-200 rounded-xl">
+                                <table class="w-full text-left border-collapse text-xs">
+                                    <thead class="bg-slate-100 border-b border-slate-200 text-[11px] font-extrabold text-slate-600 uppercase sticky top-0">
+                                        <tr>
+                                            <th class="py-2.5 px-3">Data / Hora</th>
+                                            <th class="py-2.5 px-3">Usuário</th>
+                                            <th class="py-2.5 px-3">Perfil</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tabela-logs-ti" class="divide-y divide-slate-200"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- BLOCO 2: REDEFINIÇÃO DE SENHAS (ADMIN / DOCENTES / ALUNOS) -->
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                            <div>
+                                <h3 class="text-sm font-extrabold text-slate-900 uppercase flex items-center gap-2">
+                                    <i data-lucide="key-round" class="w-4 h-4 text-amber-600"></i> Redefinir Senha de Usuário
+                                </h3>
+                                <p class="text-xs text-slate-500">Defina uma nova senha provisória para qualquer conta do sistema</p>
+                            </div>
+
+                            <form id="form-ti-reset-senha" class="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Categoria da Conta</label>
+                                    <select id="ti-reset-categoria" onchange="popularUsuariosResetTI()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-bold">
+                                        <option value="admin">Equipe Administrativa (Diretor / Sec. / Coord. / TI)</option>
+                                        <option value="professor">Docente / Professor</option>
+                                        <option value="aluno">Aluno / Estudante</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Selecione o Usuário</label>
+                                    <select id="ti-reset-usuario" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-bold"></select>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Nova Senha</label>
+                                    <input type="text" id="ti-reset-nova-senha" required minlength="4" placeholder="Digite a nova senha (mín. 4 dígitos)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-mono font-bold">
+                                </div>
+                                <button type="submit" class="w-full py-2.5 bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold rounded-xl shadow-sm flex items-center justify-center gap-2">
+                                    <i data-lucide="shield-check" class="w-4 h-4"></i> Aplicar Nova Senha e Salvar na Nuvem
+                                </button>
+                            </form>
+
+                            <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-[11px] text-amber-900 leading-relaxed">
+                                <strong>Nota de Segurança:</strong> As senhas definidas aqui são sincronizadas com a nuvem e passam a valer imediatamente no próximo acesso do usuário.
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
             </div>
         </main>
     </div>
@@ -1289,7 +1363,9 @@
             financeiro: {},
             valorMensalidadePadrao: 80,
             resumosAula: [],
-            configHistorico: {}
+            configHistorico: {},
+            logsAcesso: [],
+            senhasAdmin: {}
         };
         let usuarioLogado = null;
         let tipoCardAtivo = null;
@@ -1469,6 +1545,12 @@
             if (dadosNuvem.configHistorico && typeof dadosNuvem.configHistorico === 'object') {
                 db.configHistorico = dadosNuvem.configHistorico;
             }
+            if (Array.isArray(dadosNuvem.logsAcesso)) {
+                db.logsAcesso = dadosNuvem.logsAcesso;
+            }
+            if (dadosNuvem.senhasAdmin && typeof dadosNuvem.senhasAdmin === 'object') {
+                db.senhasAdmin = dadosNuvem.senhasAdmin;
+            }
             return recebeuAlgo;
         }
 
@@ -1572,6 +1654,8 @@
                     if (typeof db.valorMensalidadePadrao !== 'number') db.valorMensalidadePadrao = 80;
                     if (!Array.isArray(db.resumosAula)) db.resumosAula = [];
                     if (!db.configHistorico) db.configHistorico = {};
+                    if (!Array.isArray(db.logsAcesso)) db.logsAcesso = [];
+                    if (!db.senhasAdmin || typeof db.senhasAdmin !== 'object') db.senhasAdmin = {};
                 } catch (e) {}
             } else {
                 popularDadosIniciaisExemplo();
@@ -1619,6 +1703,9 @@
                 if (usuarioLogado) {
                     atualizarInterfaceGeral();
                     renderizarTabelaAlunos();
+                    if (!document.getElementById('view-ti').classList.contains('hidden')) {
+                        renderizarPainelTI();
+                    }
                 }
             } catch (e) {
                 console.warn('Erro na sincronização com Google Apps Script:', e);
@@ -1671,21 +1758,21 @@
 
             if (['diretor', 'secretario', 'coordenador', 'admin_ti'].includes(role)) {
                 const cred = CREDENCIAIS_ADMIN[role];
-                const customPass = localStorage.getItem(`itq_pass_${role}`) || cred.pass;
+                const customPass = (db.senhasAdmin && db.senhasAdmin[role]) || localStorage.getItem(`itq_pass_${role}`) || cred.pass;
                 if ((user === cred.user || user === role) && pass === customPass) {
-                    iniciarSessao({ role, nome: cred.nome, id: role });
+                    iniciarSessao({ role, nome: cred.nome, id: role, identificador: cred.user }, true);
                     return;
                 }
             } else if (role === 'professor') {
                 const prof = db.professores.find(p => p.email.toLowerCase() === user && (p.senha || 'itq2026') === pass);
                 if (prof) {
-                    iniciarSessao({ role: 'professor', nome: prof.nome, id: prof.id, email: prof.email });
+                    iniciarSessao({ role: 'professor', nome: prof.nome, id: prof.id, email: prof.email, identificador: prof.email }, true);
                     return;
                 }
             } else if (role === 'aluno') {
                 const aluno = db.alunos.find(a => (String(a.matricula).toLowerCase() === user || (a.email && a.email.toLowerCase() === user)) && (a.senha || String(a.cpf || '').replace(/\D/g, '').slice(0, 6)) === pass);
                 if (aluno) {
-                    iniciarSessao({ role: 'aluno', nome: aluno.nome, id: aluno.id, matricula: aluno.matricula });
+                    iniciarSessao({ role: 'aluno', nome: aluno.nome, id: aluno.id, matricula: aluno.matricula, identificador: aluno.matricula }, true);
                     return;
                 }
             }
@@ -1694,9 +1781,22 @@
             document.getElementById('login-error-text').textContent = 'Usuário, matrícula ou senha incorretos.';
         });
 
-        function iniciarSessao(usuario) {
+        async function iniciarSessao(usuario, registrarLog = false) {
             usuarioLogado = usuario;
             sessionStorage.setItem('itq_sessao_v23', JSON.stringify(usuario));
+
+            if (registrarLog) {
+                if (!Array.isArray(db.logsAcesso)) db.logsAcesso = [];
+                db.logsAcesso.unshift({
+                    dataHora: new Date().toLocaleString('pt-BR'),
+                    nome: usuario.nome,
+                    role: usuario.role,
+                    identificador: usuario.identificador || usuario.id || '-'
+                });
+                if (db.logsAcesso.length > 100) db.logsAcesso = db.logsAcesso.slice(0, 100);
+                salvarNaNuvem();
+            }
+
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('app-container').classList.remove('hidden');
             configurarPermissoesInterface();
@@ -1706,7 +1806,7 @@
         function verificarSessaoSalva() {
             const sessao = sessionStorage.getItem('itq_sessao_v23');
             if (sessao) {
-                iniciarSessao(JSON.parse(sessao));
+                iniciarSessao(JSON.parse(sessao), false);
             }
         }
 
@@ -1760,6 +1860,8 @@
                 if (idx === -1) { alert('Professor não encontrado.'); return; }
                 db.professores[idx].senha = nova;
             } else {
+                if (!db.senhasAdmin) db.senhasAdmin = {};
+                db.senhasAdmin[role] = nova;
                 localStorage.setItem(`itq_pass_${role}`, nova);
             }
 
@@ -1803,6 +1905,9 @@
                     { id: 'financeiro', label: 'Controle Financeiro', icon: 'wallet' },
                     { id: 'docentes', label: 'Docentes & Grade', icon: 'book-open' }
                 ];
+                if (usuarioLogado.role === 'admin_ti') {
+                    itensMenu.push({ id: 'ti', label: 'Segurança & Acessos TI', icon: 'shield-alert' });
+                }
             } else if (isProf) {
                 itensMenu = [
                     { id: 'dashboard', label: 'Minhas Disciplinas', icon: 'book-marked' },
@@ -1829,6 +1934,8 @@
         }
 
         function navegarPara(viewId) {
+            if (viewId === 'ti' && usuarioLogado.role !== 'admin_ti') return;
+
             document.querySelectorAll('main section').forEach(sec => sec.classList.add('hidden'));
             const target = document.getElementById(`view-${viewId}`);
             if (target) target.classList.remove('hidden');
@@ -1852,7 +1959,8 @@
                 historico: 'Histórico Escolar Oficial (A4)',
                 relacao: 'Relação de Alunos por Ano Letivo',
                 financeiro: 'Ficha Financeira Anual e Controle de Mensalidades',
-                docentes: 'Corpo Docente e Grade Curricular'
+                docentes: 'Corpo Docente e Grade Curricular',
+                ti: 'Auditoria de Acessos e Segurança TI'
             };
             document.getElementById('page-title').textContent = titulos[viewId] || 'Sistema ITQ';
 
@@ -1868,6 +1976,10 @@
                 popularSelectAlunos('financeiro-select-aluno', renderizarFinanceiro);
             }
             if (viewId === 'docentes') renderizarDocentesEGrade();
+            if (viewId === 'ti') {
+                popularUsuariosResetTI();
+                renderizarPainelTI();
+            }
         }
 
         function atualizarInterfaceGeral() {
@@ -3064,6 +3176,84 @@
             await salvarNaNuvem();
             renderizarDocentesEGrade();
         }
+
+        function renderizarPainelTI() {
+            const filtro = document.getElementById('ti-filtro-perfil').value;
+            const tbody = document.getElementById('tabela-logs-ti');
+            const roleNomes = {
+                diretor: 'Diretor(a)',
+                secretario: 'Secretário(a)',
+                coordenador: 'Coordenador(a)',
+                admin_ti: 'Admin TI',
+                professor: 'Docente',
+                aluno: 'Aluno'
+            };
+
+            const logs = (db.logsAcesso || []).filter(l => filtro === 'todos' || l.role === filtro);
+            if (logs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="3" class="py-6 text-center text-slate-400">Nenhum acesso registrado ainda.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = logs.map(l => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-2.5 px-3 font-mono text-[11px] text-slate-700 whitespace-nowrap">${l.dataHora}</td>
+                    <td class="py-2.5 px-3">
+                        <div class="font-bold text-slate-900">${l.nome}</div>
+                        <div class="text-[10px] text-slate-500">${l.identificador || ''}</div>
+                    </td>
+                    <td class="py-2.5 px-3">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-900">${roleNomes[l.role] || l.role}</span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function popularUsuariosResetTI() {
+            const cat = document.getElementById('ti-reset-categoria').value;
+            const sel = document.getElementById('ti-reset-usuario');
+
+            if (cat === 'admin') {
+                sel.innerHTML = Object.entries(CREDENCIAIS_ADMIN).map(([key, val]) =>
+                    `<option value="${key}">${val.nome} (${val.user})</option>`
+                ).join('');
+            } else if (cat === 'professor') {
+                sel.innerHTML = db.professores.length > 0
+                    ? db.professores.map(p => `<option value="${p.id}">${p.nome} (${p.email})</option>`).join('')
+                    : `<option value="">Nenhum docente cadastrado</option>`;
+            } else if (cat === 'aluno') {
+                sel.innerHTML = db.alunos.length > 0
+                    ? db.alunos.map(a => `<option value="${a.id}">${a.nome} - Mat: ${a.matricula}</option>`).join('')
+                    : `<option value="">Nenhum aluno cadastrado</option>`;
+            }
+        }
+
+        document.getElementById('form-ti-reset-senha').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (usuarioLogado.role !== 'admin_ti') return;
+
+            const cat = document.getElementById('ti-reset-categoria').value;
+            const targetId = document.getElementById('ti-reset-usuario').value;
+            const novaSenha = document.getElementById('ti-reset-nova-senha').value.trim();
+
+            if (!targetId || novaSenha.length < 4) return;
+
+            if (cat === 'admin') {
+                if (!db.senhasAdmin) db.senhasAdmin = {};
+                db.senhasAdmin[targetId] = novaSenha;
+                localStorage.setItem(`itq_pass_${targetId}`, novaSenha);
+            } else if (cat === 'professor') {
+                const idx = db.professores.findIndex(p => p.id === targetId);
+                if (idx !== -1) db.professores[idx].senha = novaSenha;
+            } else if (cat === 'aluno') {
+                const idx = db.alunos.findIndex(a => a.id === targetId);
+                if (idx !== -1) db.alunos[idx].senha = novaSenha;
+            }
+
+            await salvarNaNuvem();
+            document.getElementById('ti-reset-nova-senha').value = '';
+            alert('Senha redefinida e salva na nuvem com sucesso!');
+        });
     </script>
 </body>
 </html>

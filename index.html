@@ -318,7 +318,7 @@
                 <p id="user-display-role" class="text-[11px] text-amber-400 font-semibold uppercase mt-0.5 break-words">Perfil</p>
             </div>
 
-            <nav id="sidebar-nav" class="flex-1 px-3 py-4 space-y-1 overflow-y-auto"></nav>
+            <nav id="sidebar-nav" class="flex-1 px-3 py-4 space-y-2 overflow-y-auto"></nav>
 
             <div class="p-4 border-t border-slate-800 space-y-2">
                 <button onclick="sincronizarComNuvem(true)" class="w-full py-2 px-3 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-colors">
@@ -748,7 +748,7 @@
                                     </div>
                                     <div>
                                         <p class="text-[8px] text-blue-300 uppercase font-bold">CPF</p>
-                                        <p id="card-cpf" class="text-xs font-semibold">--</p>
+                                        <p id="card-cpf" class="text-xs font-mono font-semibold tracking-wide">--</p>
                                     </div>
                                 </div>
                                 <div class="grid grid-cols-3 gap-2">
@@ -844,7 +844,7 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 bg-slate-50 px-3 py-2 rounded border border-slate-300 text-[9px]">
                             <div><span class="font-bold">ALUNO(A):</span> <span id="hist-nome" contenteditable="true" class="hist-editable font-extrabold uppercase">--</span></div>
                             <div><span class="font-bold">DATA DE INÍCIO:</span> <span id="hist-data-inicio" contenteditable="true" class="hist-editable font-semibold">16/02/2024</span></div>
-                            <div><span class="font-bold">CPF:</span> <span id="hist-cpf" contenteditable="true" class="hist-editable font-semibold">--</span></div>
+                            <div><span class="font-bold">CPF:</span> <span id="hist-cpf" contenteditable="true" class="hist-editable font-mono font-semibold">--</span></div>
                             <div><span class="font-bold">DATA DE CONCLUSÃO:</span> <span id="hist-data-conclusao" contenteditable="true" class="hist-editable font-semibold">20/12/2026</span></div>
                         </div>
 
@@ -1406,6 +1406,17 @@
             verificarSessaoSalva();
         });
 
+        function mascararCPF(cpf) {
+            if (!cpf || String(cpf).trim() === '') return '-';
+            const digitos = String(cpf).replace(/\D/g, '');
+            if (digitos.length === 11) {
+                return `***.${digitos.slice(3, 6)}.${digitos.slice(6, 9)}-**`;
+            }
+            const texto = String(cpf).trim();
+            if (texto.length <= 4) return texto;
+            return texto.slice(0, 2) + '***' + texto.slice(-2);
+        }
+
         function formatarMoeda(valor) {
             const num = parseFloat(valor);
             const v = isNaN(num) ? 0 : num;
@@ -1923,9 +1934,9 @@
             }
 
             nav.innerHTML = itensMenu.map(item => `
-                <button onclick="navegarPara('${item.id}')" data-nav="${item.id}" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-300 hover:bg-slate-800 hover:text-white transition-colors">
-                    <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0"></i>
-                    <span class="truncate">${item.label}</span>
+                <button onclick="navegarPara('${item.id}')" data-nav="${item.id}" class="nav-btn w-full flex flex-col items-center justify-center gap-1.5 px-3 py-3 rounded-xl text-xs font-bold text-slate-300 hover:bg-slate-800 hover:text-white transition-colors text-center">
+                    <i data-lucide="${item.icon}" class="w-6 h-6 shrink-0"></i>
+                    <span class="leading-tight break-words">${item.label}</span>
                 </button>
             `).join('');
 
@@ -2496,7 +2507,7 @@
                 return `
                     <tr class="hover:bg-slate-50">
                         <td class="py-3 px-4 font-mono font-bold text-blue-900">${a.matricula || '-'}</td>
-                        <td class="py-3 px-4 font-bold text-slate-900">${a.nome || '-'}</td>
+                        <td class="py-3 px-4 font-bold text-slate-900">${a.nome || '-'} <span class="block text-[10px] font-mono font-normal text-slate-400">CPF: ${mascararCPF(a.cpf)}</span></td>
                         <td class="py-3 px-4 text-slate-600">${turmaExibir}</td>
                         <td class="py-3 px-4 text-slate-600">${a.telefone || a.email || '-'}</td>
                         <td class="py-3 px-4 text-center">
@@ -2777,7 +2788,7 @@
             const validadeTexto = obterValidadeCarteira(aluno);
             document.getElementById('card-nome').textContent = aluno.nome;
             document.getElementById('card-matricula').textContent = aluno.matricula;
-            document.getElementById('card-cpf').textContent = aluno.cpf || '-';
+            document.getElementById('card-cpf').textContent = mascararCPF(aluno.cpf);
             document.getElementById('card-curso').textContent = `Teologia - ${aluno.turma}`;
             document.getElementById('card-validade').textContent = validadeTexto;
             document.getElementById('card-verso-validade').textContent = validadeTexto;
@@ -2807,7 +2818,7 @@
             const cfg = (db.configHistorico && db.configHistorico[alunoId]) || db.configHistorico || {};
 
             document.getElementById('hist-nome').textContent = (cfg.nomeAluno || (aluno ? aluno.nome : 'CLAUNEIS NAZÁRIO DA SILVA')).toUpperCase();
-            document.getElementById('hist-cpf').textContent = cfg.cpf || (aluno ? aluno.cpf : '') || '-';
+            document.getElementById('hist-cpf').textContent = cfg.cpf || (aluno ? mascararCPF(aluno.cpf) : '') || '-';
             document.getElementById('hist-data-inicio').textContent = cfg.dataInicio || '16/02/2024';
             document.getElementById('hist-data-conclusao').textContent = cfg.dataConclusao || '20/12/2026';
             document.getElementById('hist-expedicao').textContent = cfg.expedicao || 'Maceió, 24 de Novembro de 2026';

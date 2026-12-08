@@ -3399,7 +3399,10 @@
                                 <p class="text-xs font-extrabold text-slate-900 mt-1 break-words">${d.nome} (${d.creditos || 2} créd. • ${d.ch}h)</p>
                                 <p class="text-[11px] text-slate-600 break-words">Prof(a): <strong>${prof ? prof.nome : 'Não atribuído'}</strong></p>
                             </div>
-                            <button onclick="excluirDisciplina('${d.id}')" class="p-1.5 text-rose-700 hover:bg-rose-100 rounded-lg shrink-0 cursor-pointer"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button type="button" onclick="editarDisciplina('${d.id}')" title="Editar Disciplina" class="p-1.5 text-blue-700 hover:bg-blue-100 rounded-lg cursor-pointer"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
+                                <button type="button" onclick="excluirDisciplina('${d.id}')" title="Excluir Disciplina" class="p-1.5 text-rose-700 hover:bg-rose-100 rounded-lg cursor-pointer"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                            </div>
                         </div>
                     `;
                 }).join('')
@@ -3594,9 +3597,32 @@
 
         function abrirModalDisciplina() {
             document.getElementById('form-disciplina').reset();
+            document.getElementById('disc-id').value = '';
             const selProf = document.getElementById('disc-professor');
             selProf.innerHTML = `<option value="">-- Selecione o Docente --</option>` + db.professores.map(p => `<option value="${p.id}">${p.nome}</option>`).join('');
             renderizarCaixaSelecaoDisciplinas('');
+            document.getElementById('disc-nome').addEventListener('input', (ev) => {
+                renderizarCaixaSelecaoDisciplinas(ev.target.value);
+            }, { once: true });
+            document.getElementById('modal-disciplina').classList.remove('hidden');
+        }
+
+        function editarDisciplina(id) {
+            const d = db.disciplinas.find(x => x.id === id);
+            if (!d) return;
+            document.getElementById('form-disciplina').reset();
+            document.getElementById('disc-id').value = d.id;
+            document.getElementById('disc-nome').value = d.nome || '';
+            document.getElementById('disc-ano-curso').value = String(d.anoCurso || (d.turma && d.turma.startsWith('2') ? '2' : d.turma && d.turma.startsWith('3') ? '3' : '1'));
+            document.getElementById('disc-creditos').value = d.creditos || 2;
+            document.getElementById('disc-ch').value = d.ch || 36;
+            document.getElementById('disc-turma').value = d.turma || '1º Ano - Presencial';
+
+            const selProf = document.getElementById('disc-professor');
+            selProf.innerHTML = `<option value="">-- Selecione o Docente --</option>` + db.professores.map(p => `<option value="${p.id}">${p.nome}</option>`).join('');
+            selProf.value = d.professorId || '';
+
+            renderizarCaixaSelecaoDisciplinas(d.nome || '');
             document.getElementById('disc-nome').addEventListener('input', (ev) => {
                 renderizarCaixaSelecaoDisciplinas(ev.target.value);
             }, { once: true });
@@ -3609,8 +3635,9 @@
 
         document.getElementById('form-disciplina').addEventListener('submit', async (e) => {
             e.preventDefault();
-            db.disciplinas.push({
-                id: `disc_${Date.now()}`,
+            const idExistente = document.getElementById('disc-id').value;
+            const dadosDisc = {
+                id: idExistente || `disc_${Date.now()}`,
                 nome: document.getElementById('disc-nome').value.trim().toUpperCase(),
                 anoCurso: document.getElementById('disc-ano-curso').value,
                 creditos: parseInt(document.getElementById('disc-creditos').value) || 2,
@@ -3618,7 +3645,20 @@
                 turma: document.getElementById('disc-turma').value,
                 professorId: document.getElementById('disc-professor').value,
                 anoLetivo: db.anoAtual
-            });
+            };
+
+            if (idExistente) {
+                const idx = db.disciplinas.findIndex(d => d.id === idExistente);
+                if (idx !== -1) {
+                    dadosDisc.anoLetivo = db.disciplinas[idx].anoLetivo || db.anoAtual;
+                    db.disciplinas[idx] = { ...db.disciplinas[idx], ...dadosDisc };
+                } else {
+                    db.disciplinas.push(dadosDisc);
+                }
+            } else {
+                db.disciplinas.push(dadosDisc);
+            }
+
             await salvarNaNuvem();
             fecharModalDisciplina();
             renderizarDocentesEGrade();

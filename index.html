@@ -455,10 +455,28 @@
                                 <i data-lucide="book-marked" class="w-5 h-5 text-amber-400 shrink-0"></i>
                                 <div>
                                     <h3 class="text-sm font-bold uppercase tracking-wide break-words">Minhas Disciplinas Atribuídas</h3>
-                                    <p class="text-xs text-blue-200 break-words">Clique em uma disciplina para abrir o Diário de Classe e Lançamento de Notas</p>
+                                    <p class="text-xs text-blue-200 break-words">Selecione o ano (1º, 2º ou 3º Ano) e clique em uma disciplina para abrir o Diário de Classe e Notas</p>
                                 </div>
                             </div>
                             <span id="prof-total-disc-badge" class="px-3 py-1 bg-white/15 rounded-full text-xs font-bold">0 disciplinas</span>
+                        </div>
+                        <div id="seletor-anos-professor" class="px-6 pt-5 pb-2 bg-slate-50/70 border-b border-slate-200 flex flex-wrap items-center gap-2">
+                            <button type="button" data-prof-ano="1" onclick="selecionarAnoProfessor('1')" class="prof-ano-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-blue-800 text-white shadow-sm transition-all cursor-pointer flex items-center gap-1.5">
+                                <span>1º Ano</span>
+                                <span id="prof-count-ano-1" class="px-2 py-0.5 rounded-full text-[10px] bg-white/20 text-white">0</span>
+                            </button>
+                            <button type="button" data-prof-ano="2" onclick="selecionarAnoProfessor('2')" class="prof-ano-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition-all cursor-pointer flex items-center gap-1.5">
+                                <span>2º Ano</span>
+                                <span id="prof-count-ano-2" class="px-2 py-0.5 rounded-full text-[10px] bg-slate-200 text-slate-700">0</span>
+                            </button>
+                            <button type="button" data-prof-ano="3" onclick="selecionarAnoProfessor('3')" class="prof-ano-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition-all cursor-pointer flex items-center gap-1.5">
+                                <span>3º Ano</span>
+                                <span id="prof-count-ano-3" class="px-2 py-0.5 rounded-full text-[10px] bg-slate-200 text-slate-700">0</span>
+                            </button>
+                            <button type="button" data-prof-ano="todos" onclick="selecionarAnoProfessor('todos')" class="prof-ano-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition-all cursor-pointer flex items-center gap-1.5">
+                                <span>Todos os Anos</span>
+                                <span id="prof-count-ano-todos" class="px-2 py-0.5 rounded-full text-[10px] bg-slate-200 text-slate-700">0</span>
+                            </button>
                         </div>
                         <div id="lista-disciplinas-professor" class="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
                     </div>
@@ -2504,10 +2522,50 @@
             renderizarResumosAula();
         });
 
+        let filtroAnoProfessorSelecionado = '1';
+
+        function obterAnoDisciplinaProfessor(d) {
+            if (d.anoCurso) return String(d.anoCurso).replace(/[^123]/g, '') || '1';
+            if (d.turma && d.turma.startsWith('2')) return '2';
+            if (d.turma && d.turma.startsWith('3')) return '3';
+            return '1';
+        }
+
+        function selecionarAnoProfessor(ano) {
+            filtroAnoProfessorSelecionado = String(ano);
+            renderizarPainelProfessor();
+            if (window.lucide) lucide.createIcons();
+        }
+
         function renderizarPainelProfessor() {
             const minhasDisciplinas = db.disciplinas.filter(d => d.professorId === usuarioLogado.id && String(d.anoLetivo || '2026') === String(db.anoAtual));
             const container = document.getElementById('lista-disciplinas-professor');
             document.getElementById('prof-total-disc-badge').textContent = `${minhasDisciplinas.length} disciplina(s)`;
+
+            const qtd1 = minhasDisciplinas.filter(d => obterAnoDisciplinaProfessor(d) === '1').length;
+            const qtd2 = minhasDisciplinas.filter(d => obterAnoDisciplinaProfessor(d) === '2').length;
+            const qtd3 = minhasDisciplinas.filter(d => obterAnoDisciplinaProfessor(d) === '3').length;
+
+            const elC1 = document.getElementById('prof-count-ano-1');
+            const elC2 = document.getElementById('prof-count-ano-2');
+            const elC3 = document.getElementById('prof-count-ano-3');
+            const elCT = document.getElementById('prof-count-ano-todos');
+            if (elC1) elC1.textContent = qtd1;
+            if (elC2) elC2.textContent = qtd2;
+            if (elC3) elC3.textContent = qtd3;
+            if (elCT) elCT.textContent = minhasDisciplinas.length;
+
+            document.querySelectorAll('.prof-ano-btn').forEach(btn => {
+                const isAtivo = btn.dataset.profAno === filtroAnoProfessorSelecionado;
+                const badge = btn.querySelector('span:last-child');
+                if (isAtivo) {
+                    btn.className = 'prof-ano-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-blue-800 text-white shadow-sm transition-all cursor-pointer flex items-center gap-1.5';
+                    if (badge) badge.className = 'px-2 py-0.5 rounded-full text-[10px] bg-white/20 text-white';
+                } else {
+                    btn.className = 'prof-ano-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition-all cursor-pointer flex items-center gap-1.5';
+                    if (badge) badge.className = 'px-2 py-0.5 rounded-full text-[10px] bg-slate-200 text-slate-700';
+                }
+            });
 
             if (minhasDisciplinas.length === 0) {
                 container.innerHTML = `
@@ -2519,14 +2577,29 @@
                 return;
             }
 
-            container.innerHTML = minhasDisciplinas.map(d => {
+            const disciplinasFiltradas = filtroAnoProfessorSelecionado === 'todos'
+                ? minhasDisciplinas
+                : minhasDisciplinas.filter(d => obterAnoDisciplinaProfessor(d) === filtroAnoProfessorSelecionado);
+
+            if (disciplinasFiltradas.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full p-8 text-center bg-slate-50 rounded-xl border border-dashed border-slate-300">
+                        <p class="text-sm font-bold text-slate-600">Nenhuma disciplina atribuída ao seu perfil no ${filtroAnoProfessorSelecionado}º Ano (${db.anoAtual}).</p>
+                        <p class="text-xs text-slate-400 mt-1">Selecione outro ano nos botões acima (1º, 2º ou 3º Ano) para visualizar suas turmas.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = disciplinasFiltradas.map(d => {
+                const anoLabel = obterAnoDisciplinaProfessor(d);
                 const modalidade = d.turma.includes('EAD') ? 'EAD (Ensino a Distância)' : 'Presencial';
                 const qtdAlunos = db.alunos.filter(a => a.turma === d.turma && a.situacao === 'Ativo' && String(a.anoLetivo || '2026') === String(db.anoAtual)).length;
                 return `
                     <div class="p-5 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-white hover:border-blue-400 hover:shadow-md transition-all flex flex-col justify-between gap-4">
                         <div class="space-y-2">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="px-2.5 py-0.5 bg-blue-100 text-blue-900 text-[10px] font-extrabold rounded-md uppercase">${d.anoCurso || 1}º Ano</span>
+                                <span class="px-2.5 py-0.5 bg-blue-100 text-blue-900 text-[10px] font-extrabold rounded-md uppercase">${anoLabel}º Ano</span>
                                 <span class="text-[11px] font-bold text-slate-500">Ano: ${d.anoLetivo || db.anoAtual}</span>
                             </div>
                             <h4 class="text-sm font-extrabold text-slate-900 break-words leading-snug">${d.nome}</h4>

@@ -820,7 +820,6 @@
                     </div>
 
                     <div id="historico-print-area" class="bg-white p-5 rounded-xl border border-slate-300 shadow-sm max-w-[210mm] mx-auto text-slate-900 space-y-2">
-                        <!-- CABEÇALHO COM LOGOS -->
                         <div class="flex items-center justify-between border-b-2 border-slate-900 pb-2 gap-3">
                             <div class="w-12 h-12 rounded-lg border border-slate-300 p-1 flex items-center justify-center shrink-0 bg-white overflow-hidden">
                                 <img src="logo-itq.png" alt="Logo ITQ" class="w-full h-full object-contain">
@@ -836,7 +835,6 @@
                             </div>
                         </div>
 
-                        <!-- TÍTULO E DADOS EDITÁVEIS DO ALUNO -->
                         <div class="text-center py-0.5">
                             <h3 class="text-[10.5px] font-extrabold uppercase tracking-wider underline">Histórico Escolar - Curso Livre de Teologia</h3>
                         </div>
@@ -848,7 +846,6 @@
                             <div><span class="font-bold">DATA DE CONCLUSÃO:</span> <span id="hist-data-conclusao" contenteditable="true" class="hist-editable font-semibold">20/12/2026</span></div>
                         </div>
 
-                        <!-- TABELA 1º, 2º E 3º ANOS -->
                         <table class="w-full text-left border-collapse border border-slate-800 text-[8.5px]">
                             <thead>
                                 <tr class="bg-slate-200 text-slate-900 font-extrabold uppercase text-[8px]">
@@ -863,13 +860,11 @@
                             <tbody id="tabela-historico-body"></tbody>
                         </table>
 
-                        <!-- OBSERVAÇÕES REGIMENTAIS -->
                         <div class="text-[7.5px] text-slate-700 leading-tight space-y-0.5 pt-0.5">
                             <p><strong>Observação:</strong> (1) F/S: Frequência Suficiente, ou seja, igual ou superior a 75%.</p>
                             <p>(2) As Médias apresentadas correspondem às Disciplinas com aprovação na Instituição. Que de acordo com o Item 16.1 dos critérios de aprovação constantes na Página 74 do regimento interno da Unidade de Ensino Teológico Pastoral devem ser igual ou superior a 7,0.</p>
                         </div>
 
-                        <!-- LOCAL, DATA, ASSINATURAS E ÁREA DE CARIMBO -->
                         <div class="pt-1 space-y-2 text-[8.5px]">
                             <p class="font-semibold">Local e data de expedição do Histórico Escolar: <span id="hist-expedicao" contenteditable="true" class="hist-editable font-bold">Maceió, 24 de Novembro de 2026</span></p>
 
@@ -894,7 +889,6 @@
                                 </div>
                             </div>
 
-                            <!-- RODAPÉ COM LOGO -->
                             <div class="border-t border-slate-300 pt-1.5 flex items-center justify-between text-[7.5px] text-slate-600">
                                 <div class="flex items-center gap-2">
                                     <img src="logo-itq.png" alt="Logo ITQ" class="w-5 h-5 object-contain">
@@ -950,7 +944,7 @@
                     </div>
                 </section>
 
-                <!-- VIEW: FINANCEIRO (FICHA FINANCEIRA ANUAL POR ALUNO COM VALOR E DATA EDITÁVEIS) -->
+                <!-- VIEW: FINANCEIRO -->
                 <section id="view-financeiro" class="hidden space-y-6 fade-in">
                     <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-end justify-between gap-4 no-print">
                         <div class="flex-1 min-w-[220px]">
@@ -972,7 +966,6 @@
                     </div>
 
                     <div id="financeiro-print-area" class="bg-white p-6 rounded-2xl border border-slate-300 shadow-sm space-y-5 max-w-[210mm] mx-auto text-slate-900">
-                        <!-- CABEÇALHO COMPLETO DA INSTITUIÇÃO -->
                         <div class="flex items-center justify-between border-b-2 border-slate-900 pb-3 gap-3">
                             <div class="w-12 h-12 rounded-lg border border-slate-300 p-1 flex items-center justify-center shrink-0 bg-white overflow-hidden">
                                 <img src="logo-itq.png" alt="Logo ITQ" class="w-full h-full object-contain">
@@ -992,7 +985,6 @@
                             <h3 class="text-xs font-extrabold uppercase tracking-wider underline">Ficha Financeira Anual de Mensalidades</h3>
                         </div>
 
-                        <!-- DADOS DO ALUNO -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-300 text-xs">
                             <div><span class="font-bold text-slate-600">ALUNO(A):</span> <span id="fin-aluno-nome" class="font-extrabold uppercase text-slate-900">--</span></div>
                             <div><span class="font-bold text-slate-600">MATRÍCULA:</span> <span id="fin-aluno-matricula" class="font-mono font-bold text-blue-900">--</span></div>
@@ -1000,7 +992,6 @@
                             <div><span class="font-bold text-slate-600">ANO LETIVO:</span> <span id="fin-ano-letivo" class="font-extrabold text-slate-900">2026</span></div>
                         </div>
 
-                        <!-- TOTALIZADORES FINANCEIROS -->
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
                                 <span class="font-bold text-slate-600 uppercase text-[10px]">Parcelas Pagas</span>
@@ -1016,13 +1007,11 @@
                             </div>
                         </div>
 
-                        <!-- GRADE MENSAL EDITÁVEL (JAN - DEZ) -->
                         <div>
                             <p class="text-[11px] font-bold text-slate-600 uppercase mb-2 no-print">Clique no status para alternar Pago / Pendente e edite o valor ou a data de pagamento de cada mês:</p>
                             <div id="grid-financeiro-meses" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5"></div>
                         </div>
 
-                        <!-- ASSINATURAS DA DIRETORIA E SECRETARIA -->
                         <div class="pt-6 space-y-4 text-xs text-slate-800">
                             <p class="font-semibold">Maceió-AL, <span id="fin-data-emissao">25 de Novembro de 2026</span>.</p>
 
@@ -1052,7 +1041,6 @@
 
                 <!-- VIEW: CORPO DOCENTE E GRADE CURRICULAR POR ANO E MODALIDADE -->
                 <section id="view-docentes" class="hidden space-y-6 fade-in">
-                    <!-- FILTROS RÁPIDOS DE GRADE POR ANO (1º, 2º, 3º) E MODALIDADE (PRESENCIAL / EAD) -->
                     <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
                         <div class="flex flex-wrap items-center justify-between gap-3">
                             <div>
@@ -1062,6 +1050,9 @@
                                 <p class="text-xs text-slate-500">Selecione o ano (1º, 2º ou 3º Ano) e a modalidade (Presencial ou EAD) para filtrar a grade</p>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" onclick="abrirModalRestaurarDisciplinas()" class="px-3.5 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl shadow-sm flex items-center gap-1.5 cursor-pointer">
+                                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Recuperar / Adicionar Grade
+                                </button>
                                 <button type="button" onclick="abrirModalProfessor()" class="px-3.5 py-2 bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold rounded-xl shadow-sm flex items-center gap-1.5 cursor-pointer">
                                     <i data-lucide="user-plus" class="w-4 h-4"></i> Cadastrar Professor
                                 </button>
@@ -1132,7 +1123,6 @@
                 <!-- VIEW: PAINEL DE SEGURANÇA E ACESSOS TI (EXCLUSIVO ADMIN_TI) -->
                 <section id="view-ti" class="hidden space-y-6 fade-in">
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                        <!-- BLOCO 1: HISTÓRICO DE ÚLTIMOS LOGINS -->
                         <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <div>
@@ -1165,7 +1155,6 @@
                             </div>
                         </div>
 
-                        <!-- BLOCO 2: REDEFINIÇÃO DE SENHAS (ADMIN / DOCENTES / ALUNOS) -->
                         <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
                             <div>
                                 <h3 class="text-sm font-extrabold text-slate-900 uppercase flex items-center gap-2">
@@ -1205,6 +1194,62 @@
 
             </div>
         </main>
+    </div>
+
+    <!-- MODAL RECUPERAR / ADICIONAR DISCIPLINAS EM LOTE -->
+    <div id="modal-restaurar-disciplinas" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden fade-in my-auto">
+            <div class="bg-amber-700 px-6 py-4 flex items-center justify-between text-white">
+                <h3 class="font-bold text-sm">Recuperar ou Adicionar Disciplinas em Lote</h3>
+                <button onclick="fecharModalRestaurarDisciplinas()" class="text-amber-100 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="p-6 space-y-4">
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Se as disciplinas sumiram, você pode adicionar a grade completa de <strong>1º, 2º e 3º Ano</strong> na modalidade escolhida ou colar uma disciplina por linha para adicionar de uma vez.
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Modalidade para Grade Padrão</label>
+                        <select id="restaurar-modalidade" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm">
+                            <option value="Presencial">Presencial</option>
+                            <option value="EAD">EAD</option>
+                        </select>
+                    </div>
+                    <div class="flex items-end">
+                        <button type="button" onclick="restaurarGradeCompleta123()" class="w-full py-2.5 px-3 bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold rounded-lg cursor-pointer">
+                            Carregar Grade 1º, 2º e 3º Ano
+                        </button>
+                    </div>
+                </div>
+
+                <div class="border-t border-slate-200 pt-3 space-y-2">
+                    <label class="block text-xs font-bold text-slate-700 uppercase">Ou cole o nome de várias disciplinas (1 por linha):</label>
+                    <textarea id="restaurar-lista-texto" rows="4" placeholder="Ex:&#10;BIBLIOLOGIA&#10;HERMENÊUTICA BÍBLICA&#10;HOMILÉTICA" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs"></textarea>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Ano da Lista</label>
+                            <select id="restaurar-ano-lista" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs">
+                                <option value="1">1º Ano</option>
+                                <option value="2">2º Ano</option>
+                                <option value="3">3º Ano</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Modalidade da Lista</label>
+                            <select id="restaurar-mod-lista" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs">
+                                <option value="Presencial">Presencial</option>
+                                <option value="EAD">EAD</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="fecharModalRestaurarDisciplinas()" class="px-4 py-2 text-xs font-bold text-slate-600 bg-slate-100 rounded-lg">Fechar</button>
+                        <button type="button" onclick="importarDisciplinasDaLista()" class="px-4 py-2 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg cursor-pointer">Adicionar Lista</button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- MODAL RESUMO DE AULA EDITÁVEL -->
@@ -1426,6 +1471,9 @@
     </div>
 
     <script>
+        const STORAGE_KEY_ATUAL = 'itq_sistema_db_v25';
+        const CHAVES_ANTIGAS = ['itq_sistema_db_v24', 'itq_sistema_db_v23', 'itq_sistema_db_v22', 'itq_sistema_db_v21', 'itq_sistema_db_v20'];
+
         let db = {
             anosLetivos: ['2026'],
             anoAtual: '2026',
@@ -1446,18 +1494,18 @@
         let filtroGradePresetAtivo = 'todos';
 
         const CATALOGO_DISCIPLINAS = [
-            { nome: 'BIBLIOLOGIA', creditos: 2, ch: 36 },
-            { nome: 'INTRODUÇÃO A TEOLOGIA', creditos: 2, ch: 36 },
-            { nome: 'HISTÓRIA DA IGREJA', creditos: 2, ch: 36 },
-            { nome: 'HERMENÊUTICA BÍBLICA', creditos: 2, ch: 36 },
-            { nome: 'EVANGELHOS', creditos: 4, ch: 72 },
-            { nome: 'TEOLOGIA SISTEMÁTICA I', creditos: 4, ch: 72 },
-            { nome: 'TEOLOGIA SISTEMÁTICA 2', creditos: 4, ch: 72 },
-            { nome: 'HOMILÉTICA', creditos: 2, ch: 36 },
-            { nome: 'ÉTICA CRISTÃ', creditos: 2, ch: 36 },
-            { nome: 'ESCATOLOGIA BÍBLICA', creditos: 2, ch: 36 },
-            { nome: 'ADMINISTRAÇÃO ECLESIÁSTICA', creditos: 2, ch: 36 },
-            { nome: 'MISSÕES E EVANGELISMO', creditos: 2, ch: 36 }
+            { nome: 'BIBLIOLOGIA', creditos: 2, ch: 36, ano: '1' },
+            { nome: 'INTRODUÇÃO A TEOLOGIA', creditos: 2, ch: 36, ano: '1' },
+            { nome: 'HISTÓRIA DA IGREJA', creditos: 2, ch: 36, ano: '1' },
+            { nome: 'HERMENÊUTICA BÍBLICA', creditos: 2, ch: 36, ano: '2' },
+            { nome: 'EVANGELHOS', creditos: 4, ch: 72, ano: '2' },
+            { nome: 'TEOLOGIA SISTEMÁTICA I', creditos: 4, ch: 72, ano: '2' },
+            { nome: 'TEOLOGIA SISTEMÁTICA 2', creditos: 4, ch: 72, ano: '3' },
+            { nome: 'HOMILÉTICA', creditos: 2, ch: 36, ano: '3' },
+            { nome: 'ÉTICA CRISTÃ', creditos: 2, ch: 36, ano: '3' },
+            { nome: 'ESCATOLOGIA BÍBLICA', creditos: 2, ch: 36, ano: '3' },
+            { nome: 'ADMINISTRAÇÃO ECLESIÁSTICA', creditos: 2, ch: 36, ano: '3' },
+            { nome: 'MISSÕES E EVANGELISMO', creditos: 2, ch: 36, ano: '3' }
         ];
 
         const CREDENCIAIS_ADMIN = {
@@ -1593,7 +1641,7 @@
                 return {
                     ...d,
                     id: d.id ? String(d.id) : `disc_${idx + 1}`,
-                    nome: d.nome || d.Nome || 'Disciplina',
+                    nome: String(d.nome || d.Nome || 'Disciplina').trim().toUpperCase(),
                     anoCurso: String(d.anoCurso || d.ano || anoInferido),
                     creditos: parseInt(d.creditos || d.Credito) || 2,
                     ch: parseInt(d.ch || d.CH) || 36,
@@ -1604,20 +1652,32 @@
             });
         }
 
+        function mesclarDisciplinasSemPerder(listaAtual, listaNova) {
+            const mapa = new Map();
+            normalizarListaDisciplinas(listaAtual).forEach(d => {
+                const chave = `${d.anoLetivo}_${d.turma}_${d.nome}`;
+                mapa.set(chave, d);
+            });
+            normalizarListaDisciplinas(listaNova).forEach(d => {
+                const chave = `${d.anoLetivo}_${d.turma}_${d.nome}`;
+                const anterior = mapa.get(chave);
+                mapa.set(chave, anterior ? { ...anterior, ...d, id: anterior.id || d.id } : d);
+            });
+            return Array.from(mapa.values());
+        }
+
         function mesclarDadosNuvem(dadosNuvem) {
             if (!dadosNuvem || typeof dadosNuvem !== 'object') return false;
             let recebeuAlgo = false;
 
             if (Array.isArray(dadosNuvem.anosLetivos) && dadosNuvem.anosLetivos.length > 0) {
-                db.anosLetivos = dadosNuvem.anosLetivos.map(String);
+                db.anosLetivos = Array.from(new Set([...db.anosLetivos, ...dadosNuvem.anosLetivos.map(String)]));
             }
             if (dadosNuvem.anoAtual) {
                 db.anoAtual = String(dadosNuvem.anoAtual);
             }
-            if (Array.isArray(dadosNuvem.alunos)) {
-                if (dadosNuvem.alunos.length > 0) {
-                    db.alunos = normalizarListaAlunos(dadosNuvem.alunos);
-                }
+            if (Array.isArray(dadosNuvem.alunos) && dadosNuvem.alunos.length > 0) {
+                db.alunos = normalizarListaAlunos(dadosNuvem.alunos);
                 recebeuAlgo = true;
             }
             if (Array.isArray(dadosNuvem.professores) && dadosNuvem.professores.length > 0) {
@@ -1625,36 +1685,36 @@
                 recebeuAlgo = true;
             }
             if (Array.isArray(dadosNuvem.disciplinas) && dadosNuvem.disciplinas.length > 0) {
-                db.disciplinas = normalizarListaDisciplinas(dadosNuvem.disciplinas);
+                db.disciplinas = mesclarDisciplinasSemPerder(db.disciplinas, dadosNuvem.disciplinas);
                 recebeuAlgo = true;
             }
             if (dadosNuvem.notas && typeof dadosNuvem.notas === 'object') {
-                db.notas = dadosNuvem.notas;
+                db.notas = { ...db.notas, ...dadosNuvem.notas };
             } else if (dadosNuvem.boletim && typeof dadosNuvem.boletim === 'object') {
-                db.notas = dadosNuvem.boletim;
+                db.notas = { ...db.notas, ...dadosNuvem.boletim };
             }
             if (dadosNuvem.frequencias && typeof dadosNuvem.frequencias === 'object') {
-                db.frequencias = dadosNuvem.frequencias;
+                db.frequencias = { ...db.frequencias, ...dadosNuvem.frequencias };
             } else if (dadosNuvem.diarioDatas && typeof dadosNuvem.diarioDatas === 'object') {
-                db.frequencias = dadosNuvem.diarioDatas;
+                db.frequencias = { ...db.frequencias, ...dadosNuvem.diarioDatas };
             }
             if (dadosNuvem.financeiro && typeof dadosNuvem.financeiro === 'object') {
-                db.financeiro = dadosNuvem.financeiro;
+                db.financeiro = { ...db.financeiro, ...dadosNuvem.financeiro };
             }
             if (typeof dadosNuvem.valorMensalidadePadrao === 'number') {
                 db.valorMensalidadePadrao = dadosNuvem.valorMensalidadePadrao;
             }
-            if (Array.isArray(dadosNuvem.resumosAula)) {
+            if (Array.isArray(dadosNuvem.resumosAula) && dadosNuvem.resumosAula.length > 0) {
                 db.resumosAula = dadosNuvem.resumosAula;
             }
             if (dadosNuvem.configHistorico && typeof dadosNuvem.configHistorico === 'object') {
-                db.configHistorico = dadosNuvem.configHistorico;
+                db.configHistorico = { ...db.configHistorico, ...dadosNuvem.configHistorico };
             }
-            if (Array.isArray(dadosNuvem.logsAcesso)) {
+            if (Array.isArray(dadosNuvem.logsAcesso) && dadosNuvem.logsAcesso.length > 0) {
                 db.logsAcesso = dadosNuvem.logsAcesso;
             }
             if (dadosNuvem.senhasAdmin && typeof dadosNuvem.senhasAdmin === 'object') {
-                db.senhasAdmin = dadosNuvem.senhasAdmin;
+                db.senhasAdmin = { ...db.senhasAdmin, ...dadosNuvem.senhasAdmin };
             }
             return recebeuAlgo;
         }
@@ -1747,7 +1807,17 @@
         }
 
         function carregarDadosLocais() {
-            const salvo = localStorage.getItem('itq_sistema_db_v24');
+            let salvo = localStorage.getItem(STORAGE_KEY_ATUAL);
+            if (!salvo) {
+                for (const chaveAntiga of CHAVES_ANTIGAS) {
+                    const antigo = localStorage.getItem(chaveAntiga);
+                    if (antigo) {
+                        salvo = antigo;
+                        break;
+                    }
+                }
+            }
+
             if (salvo) {
                 try {
                     const parsed = JSON.parse(salvo);
@@ -1761,6 +1831,7 @@
                     if (!db.configHistorico) db.configHistorico = {};
                     if (!Array.isArray(db.logsAcesso)) db.logsAcesso = [];
                     if (!db.senhasAdmin || typeof db.senhasAdmin !== 'object') db.senhasAdmin = {};
+                    salvarDadosLocais();
                 } catch (e) {}
             } else {
                 popularDadosIniciaisExemplo();
@@ -1768,7 +1839,7 @@
         }
 
         function salvarDadosLocais() {
-            localStorage.setItem('itq_sistema_db_v24', JSON.stringify(db));
+            localStorage.setItem(STORAGE_KEY_ATUAL, JSON.stringify(db));
         }
 
         function popularDadosIniciaisExemplo() {
@@ -1891,7 +1962,7 @@
 
         async function iniciarSessao(usuario, registrarLog = false) {
             usuarioLogado = usuario;
-            sessionStorage.setItem('itq_sessao_v24', JSON.stringify(usuario));
+            sessionStorage.setItem('itq_sessao_v25', JSON.stringify(usuario));
 
             if (registrarLog) {
                 if (!Array.isArray(db.logsAcesso)) db.logsAcesso = [];
@@ -1912,7 +1983,7 @@
         }
 
         function verificarSessaoSalva() {
-            const sessao = sessionStorage.getItem('itq_sessao_v24');
+            const sessao = sessionStorage.getItem('itq_sessao_v25') || sessionStorage.getItem('itq_sessao_v24');
             if (sessao) {
                 iniciarSessao(JSON.parse(sessao), false);
             }
@@ -1920,6 +1991,7 @@
 
         function logout() {
             usuarioLogado = null;
+            sessionStorage.removeItem('itq_sessao_v25');
             sessionStorage.removeItem('itq_sessao_v24');
 
             const formLogin = document.getElementById('login-form');
@@ -3262,6 +3334,89 @@
             lucide.createIcons();
         }
 
+        function abrirModalRestaurarDisciplinas() {
+            document.getElementById('modal-restaurar-disciplinas').classList.remove('hidden');
+        }
+
+        function fecharModalRestaurarDisciplinas() {
+            document.getElementById('modal-restaurar-disciplinas').classList.add('hidden');
+        }
+
+        async function restaurarGradeCompleta123() {
+            const mod = document.getElementById('restaurar-modalidade').value;
+            const adicionadas = [];
+            CATALOGO_DISCIPLINAS.forEach((item, i) => {
+                const ano = item.ano || '1';
+                const turma = `${ano}º Ano - ${mod}`;
+                const jaExiste = db.disciplinas.some(d =>
+                    String(d.anoLetivo || '2026') === String(db.anoAtual) &&
+                    d.turma === turma &&
+                    d.nome.toUpperCase() === item.nome.toUpperCase()
+                );
+                if (!jaExiste) {
+                    db.disciplinas.push({
+                        id: `disc_rest_${Date.now()}_${i}`,
+                        nome: item.nome.toUpperCase(),
+                        anoCurso: ano,
+                        creditos: item.creditos,
+                        ch: item.ch,
+                        turma: turma,
+                        professorId: '',
+                        anoLetivo: db.anoAtual
+                    });
+                    adicionadas.push(item.nome);
+                }
+            });
+            await salvarNaNuvem();
+            fecharModalRestaurarDisciplinas();
+            renderizarDocentesEGrade();
+            renderizarDashboard();
+            alert(`${adicionadas.length} disciplina(s) adicionada(s)/recuperada(s) na modalidade ${mod}!`);
+        }
+
+        async function importarDisciplinasDaLista() {
+            const texto = document.getElementById('restaurar-lista-texto').value || '';
+            const ano = document.getElementById('restaurar-ano-lista').value;
+            const mod = document.getElementById('restaurar-mod-lista').value;
+            const turma = `${ano}º Ano - ${mod}`;
+            const linhas = texto.split(/\r?\n/).map(l => l.trim().toUpperCase()).filter(Boolean);
+
+            if (linhas.length === 0) {
+                alert('Digite ou cole pelo menos uma disciplina.');
+                return;
+            }
+
+            let count = 0;
+            linhas.forEach((nome, idx) => {
+                const base = CATALOGO_DISCIPLINAS.find(c => c.nome.toUpperCase() === nome);
+                const jaExiste = db.disciplinas.some(d =>
+                    String(d.anoLetivo || '2026') === String(db.anoAtual) &&
+                    d.turma === turma &&
+                    d.nome.toUpperCase() === nome
+                );
+                if (!jaExiste) {
+                    db.disciplinas.push({
+                        id: `disc_imp_${Date.now()}_${idx}`,
+                        nome: nome,
+                        anoCurso: ano,
+                        creditos: base ? base.creditos : 2,
+                        ch: base ? base.ch : 36,
+                        turma: turma,
+                        professorId: '',
+                        anoLetivo: db.anoAtual
+                    });
+                    count++;
+                }
+            });
+
+            await salvarNaNuvem();
+            document.getElementById('restaurar-lista-texto').value = '';
+            fecharModalRestaurarDisciplinas();
+            renderizarDocentesEGrade();
+            renderizarDashboard();
+            alert(`${count} disciplina(s) adicionada(s) em ${turma}!`);
+        }
+
         function abrirModalProfessor() {
             document.getElementById('form-professor').reset();
             document.getElementById('prof-id').value = '';
@@ -3345,7 +3500,7 @@
             caixa.innerHTML = CATALOGO_DISCIPLINAS.map(item => {
                 const selecionada = alvo && item.nome.toUpperCase() === alvo;
                 return `
-                    <button type="button" onclick="selecionarDisciplinaDaCaixa('${item.nome.replace(/'/g, "\\'")}', ${item.creditos}, ${item.ch})" class="w-full px-3.5 py-2 text-left text-xs flex items-center justify-between gap-2 transition-colors cursor-pointer ${selecionada ? 'bg-emerald-100 text-emerald-950 font-extrabold' : 'hover:bg-blue-50 text-slate-800 font-semibold'}">
+                    <button type="button" onclick="selecionarDisciplinaDaCaixa('${item.nome.replace(/'/g, "\\'")}', ${item.creditos}, ${item.ch}, '${item.ano || '1'}')" class="w-full px-3.5 py-2 text-left text-xs flex items-center justify-between gap-2 transition-colors cursor-pointer ${selecionada ? 'bg-emerald-100 text-emerald-950 font-extrabold' : 'hover:bg-blue-50 text-slate-800 font-semibold'}">
                         <span class="truncate">${item.nome}</span>
                         <span class="text-[10px] font-bold shrink-0 px-2 py-0.5 rounded ${selecionada ? 'bg-emerald-700 text-white' : 'bg-slate-200 text-slate-700'}">${item.creditos} créd • ${item.ch}h</span>
                     </button>
@@ -3353,10 +3508,14 @@
             }).join('');
         }
 
-        function selecionarDisciplinaDaCaixa(nome, creditos, ch) {
+        function selecionarDisciplinaDaCaixa(nome, creditos, ch, anoSugerido = '') {
             document.getElementById('disc-nome').value = nome;
             document.getElementById('disc-creditos').value = creditos;
             document.getElementById('disc-ch').value = ch;
+            if (anoSugerido) {
+                document.getElementById('disc-ano-curso').value = anoSugerido;
+                sincronizarTurmaComAnoEModalidade();
+            }
             renderizarCaixaSelecaoDisciplinas(nome);
         }
 

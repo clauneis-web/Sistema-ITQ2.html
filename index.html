@@ -4,10 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sistema Acadêmico - ITQ | Alagoas - Brasil</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="logo-itq.png">
+    <link rel="apple-touch-icon" href="logo-itq.png">
+    <meta name="apple-mobile-web-app-title" content="ITQ Acadêmico">
+    <meta name="theme-color" content="#1e3a8a">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
         body {
             font-family: 'Inter', sans-serif;
             background-color: #f8fafc;
@@ -23,6 +29,7 @@
         ::-webkit-scrollbar-track { background: #f1f5f9; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
         .hist-editable {
             background: transparent;
             border: 1px dashed transparent;
@@ -35,10 +42,14 @@
             border-color: #93c5fd;
             outline: none;
         }
+
+        .print-only { display: none; }
+
         @media print {
             @page { size: A4 portrait; margin: 6mm; }
             body * { visibility: hidden !important; }
             body { background: white !important; margin: 0 !important; padding: 0 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+
             body.printing-historico #historico-print-area,
             body.printing-historico #historico-print-area * { visibility: visible !important; }
             body.printing-historico #historico-print-area {
@@ -56,6 +67,7 @@
                 padding: 1.2px 4px !important;
                 font-size: 7.5pt !important;
             }
+
             body.printing-carteirinha #carteirinha-print-wrapper,
             body.printing-carteirinha #carteirinha-print-wrapper * { visibility: visible !important; }
             body.printing-carteirinha #carteirinha-print-wrapper {
@@ -67,12 +79,42 @@
                 border: 1px solid #cbd5e1 !important;
                 page-break-inside: avoid !important;
             }
+
             body.printing-relacao #relacao-print-area,
             body.printing-relacao #relacao-print-area * { visibility: visible !important; }
             body.printing-relacao #relacao-print-area {
                 position: absolute !important; left: 0 !important; top: 0 !important;
                 width: 100% !important; box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important;
             }
+
+            body.printing-resumo #painel-resumo-aulas,
+            body.printing-resumo #painel-resumo-aulas * { visibility: visible !important; }
+            body.printing-resumo #painel-resumo-aulas {
+                position: absolute !important; left: 0 !important; top: 0 !important;
+                width: 100% !important; max-width: 100% !important;
+                box-shadow: none !important; border: none !important;
+                padding: 4mm !important; margin: 0 !important;
+            }
+
+            body.printing-boletim #boletim-print-area,
+            body.printing-boletim #boletim-print-area * { visibility: visible !important; }
+            body.printing-boletim #boletim-print-area {
+                position: absolute !important; left: 0 !important; top: 0 !important;
+                width: 100% !important; max-width: 100% !important;
+                box-shadow: none !important; border: none !important;
+                padding: 4mm !important; margin: 0 !important;
+            }
+
+            body.printing-financeiro #financeiro-print-area,
+            body.printing-financeiro #financeiro-print-area * { visibility: visible !important; }
+            body.printing-financeiro #financeiro-print-area {
+                position: absolute !important; left: 0 !important; top: 0 !important;
+                width: 100% !important; max-width: 100% !important;
+                box-shadow: none !important; border: none !important;
+                padding: 4mm !important; margin: 0 !important;
+            }
+            body.printing-financeiro .print-only { display: block !important; }
+
             .no-print { display: none !important; }
         }
     </style>
@@ -83,7 +125,6 @@
         const URL_PORTAL_PUBLICO = window.location.origin && !window.location.origin.startsWith('file') && !window.location.origin.includes('localhost')
             ? window.location.origin + window.location.pathname
             : 'https://sistema-itq-alagoas.vercel.app/';
-
         const API_URL_NUVEM = 'https://script.google.com/macros/s/AKfycbxFXSboXKgcZ8szM-zhSh8AXatrapJHKv1USEaQYR-saomjkTH0qysb41MxJVxmURot/exec';
     </script>
 
@@ -95,7 +136,7 @@
                     <img src="logo-itq.png" alt="Logo ITQ" class="w-full h-full object-contain">
                 </div>
                 <h1 class="text-lg font-extrabold tracking-tight uppercase break-words">Instituto Teológico Quadrangular</h1>
-                <p class="text-[11px] font-bold text-amber-400 tracking-widest uppercase mt-0.5">ALAGOAS - BRASIL</p>
+                <p class="text-[11px] text-amber-300 font-extrabold uppercase tracking-widest mt-0.5">ALAGOAS - BRASIL</p>
                 <p class="text-xs text-blue-200 font-medium mt-1">Validação Oficial de Carteira Estudantil</p>
             </div>
 
@@ -107,6 +148,7 @@
 
             <div id="validacao-resultado" class="hidden p-6 space-y-5">
                 <div id="validacao-status-banner" class="p-4 rounded-xl border flex items-center gap-3"></div>
+
                 <div id="validacao-dados-aluno" class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-3">
                     <div class="pb-3 border-b border-slate-200">
                         <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Estudante</p>
@@ -130,8 +172,13 @@
                             <p class="text-[10px] font-bold text-slate-400 uppercase">Situação Cadastral</p>
                             <p id="val-situacao" class="font-extrabold mt-0.5 break-words">--</p>
                         </div>
+                        <div class="col-span-2 bg-white p-2.5 rounded-lg border border-slate-200 flex items-center justify-between">
+                            <p class="text-[10px] font-bold text-slate-400 uppercase">Validade da Carteira</p>
+                            <p id="val-validade" class="font-extrabold text-blue-900">--</p>
+                        </div>
                     </div>
                 </div>
+
                 <div class="text-center pt-1">
                     <p class="text-[11px] text-slate-400">Consulta realizada em <span id="val-timestamp" class="font-semibold text-slate-600">--</span></p>
                     <button onclick="sairModoValidacao()" class="mt-4 w-full py-2.5 px-4 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl transition-colors flex items-center justify-center gap-2">
@@ -150,11 +197,11 @@
                     <img src="logo-itq.png" alt="Logo Instituto Teológico Quadrangular" class="w-full h-full object-contain">
                 </div>
                 <h1 class="text-xl font-bold tracking-tight">Instituto Teológico Quadrangular</h1>
-                <p class="text-[11px] font-extrabold text-amber-400 tracking-widest uppercase mt-0.5">ALAGOAS - BRASIL</p>
+                <p class="text-[11px] text-amber-300 font-extrabold uppercase tracking-widest mt-1">ALAGOAS - BRASIL</p>
                 <p class="text-xs text-blue-200 mt-1 font-medium">Portal de Gestão Acadêmica e Pedagógica</p>
             </div>
 
-            <form id="login-form" class="p-7 space-y-4">
+            <form id="login-form" autocomplete="off" class="p-7 space-y-4">
                 <div id="login-error" class="hidden p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold rounded-lg flex items-center gap-2">
                     <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
                     <span id="login-error-text">Credenciais inválidas.</span>
@@ -181,7 +228,7 @@
                     <label id="login-user-label" class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Usuário ou E-mail</label>
                     <div class="relative">
                         <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
-                        <input type="text" id="login-user" required placeholder="Digite o seu usuário ou e-mail" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-800 outline-none">
+                        <input type="text" id="login-user" name="itq_login_user" autocomplete="off" required placeholder="Digite o seu usuário ou e-mail" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-800 outline-none">
                     </div>
                 </div>
 
@@ -192,7 +239,7 @@
                     </div>
                     <div class="relative">
                         <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
-                        <input type="password" id="login-pass" required placeholder="••••••••" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-800 outline-none">
+                        <input type="password" id="login-pass" name="itq_login_pass" autocomplete="new-password" required placeholder="••••••••" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-800 outline-none">
                     </div>
                 </div>
 
@@ -244,6 +291,7 @@
 
     <!-- APLICAÇÃO PRINCIPAL -->
     <div id="app-container" class="hidden flex-1 flex flex-col md:flex-row min-h-screen">
+
         <!-- SIDEBAR -->
         <aside class="w-full md:w-72 bg-slate-900 text-slate-300 flex flex-col shrink-0 no-print">
             <div class="p-4 border-b border-slate-800 flex items-center justify-between gap-2.5">
@@ -253,12 +301,13 @@
                     </div>
                     <div class="min-w-0">
                         <h2 class="text-sm font-bold text-white leading-tight truncate">ITQ Acadêmico</h2>
-                        <p class="text-[9px] font-extrabold text-amber-400 tracking-wider uppercase truncate">ALAGOAS - BRASIL</p>
+                        <p class="text-[10px] font-extrabold text-amber-400 uppercase tracking-wider leading-tight truncate">ALAGOAS - BRASIL</p>
                         <span id="badge-nuvem" class="text-[10px] font-semibold text-emerald-400 flex items-center gap-1 mt-0.5">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Conectando...
                         </span>
                     </div>
                 </div>
+
                 <div class="w-10 h-10 bg-slate-200 rounded-lg flex items-center justify-center shadow shrink-0 overflow-hidden border border-white/20" title="SGEC Quadrangular">
                     <img src="logo-sgec.jpg" alt="Logo SGEC" class="w-full h-full object-cover">
                 </div>
@@ -269,7 +318,7 @@
                 <p id="user-display-role" class="text-[11px] text-amber-400 font-semibold uppercase mt-0.5 break-words">Perfil</p>
             </div>
 
-            <nav id="sidebar-nav" class="flex-1 px-3 py-4 space-y-1 overflow-y-auto"></nav>
+            <nav id="sidebar-nav" class="flex-1 px-3 py-4 space-y-2 overflow-y-auto"></nav>
 
             <div class="p-4 border-t border-slate-800 space-y-2">
                 <button onclick="sincronizarComNuvem(true)" class="w-full py-2 px-3 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-colors">
@@ -302,7 +351,7 @@
 
                 <!-- VIEW: DASHBOARD -->
                 <section id="view-dashboard" class="space-y-6 fade-in">
-                    <div id="dashboard-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div id="dashboard-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 no-print">
                         <button type="button" onclick="abrirListaCardDashboard('alunos_ativos')" class="text-left bg-white p-5 rounded-2xl border border-slate-200 hover:border-blue-400 hover:shadow-md transition-all shadow-sm flex items-start justify-between gap-3 cursor-pointer">
                             <div class="min-w-0 flex-1">
                                 <p class="text-xs font-bold text-slate-600 uppercase tracking-wide break-words">Alunos Ativos</p>
@@ -382,7 +431,7 @@
                     </div>
 
                     <!-- PAINEL EXPANSÍVEL AO CLICAR EM UM CARD DO DASHBOARD -->
-                    <div id="painel-lista-card-dashboard" class="hidden bg-white rounded-2xl border border-blue-200 shadow-sm overflow-hidden fade-in">
+                    <div id="painel-lista-card-dashboard" class="hidden bg-white rounded-2xl border border-blue-200 shadow-sm overflow-hidden fade-in no-print">
                         <div class="px-6 py-4 bg-blue-950 text-white flex flex-wrap items-center justify-between gap-3">
                             <div>
                                 <h3 id="card-detalhe-titulo" class="text-sm font-extrabold uppercase tracking-wide">Registros Cadastrados</h3>
@@ -400,22 +449,39 @@
                         </div>
                     </div>
 
-                    <!-- PAINEL DO PROFESSOR -->
-                    <div id="painel-professor-disciplinas" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div id="painel-professor-disciplinas" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden no-print">
                         <div class="px-6 py-4 bg-blue-950 text-white flex flex-wrap items-center justify-between gap-2">
                             <div class="flex items-center gap-2.5">
                                 <i data-lucide="book-marked" class="w-5 h-5 text-amber-400 shrink-0"></i>
                                 <div>
                                     <h3 class="text-sm font-bold uppercase tracking-wide break-words">Minhas Disciplinas Atribuídas</h3>
-                                    <p class="text-xs text-blue-200 break-words">Clique em uma disciplina para abrir o Diário de Classe e Lançamento de Notas</p>
+                                    <p class="text-xs text-blue-200 break-words">Selecione o ano (1º, 2º ou 3º Ano) e clique em uma disciplina para abrir o Diário de Classe e Notas</p>
                                 </div>
                             </div>
                             <span id="prof-total-disc-badge" class="px-3 py-1 bg-white/15 rounded-full text-xs font-bold">0 disciplinas</span>
                         </div>
+                        <div id="seletor-anos-professor" class="px-6 pt-5 pb-2 bg-slate-50/70 border-b border-slate-200 flex flex-wrap items-center gap-2">
+                            <button type="button" data-prof-ano="1" onclick="selecionarAnoProfessor('1')" class="prof-ano-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-blue-800 text-white shadow-sm transition-all cursor-pointer flex items-center gap-1.5">
+                                <span>1º Ano</span>
+                                <span id="prof-count-ano-1" class="px-2 py-0.5 rounded-full text-[10px] bg-white/20 text-white">0</span>
+                            </button>
+                            <button type="button" data-prof-ano="2" onclick="selecionarAnoProfessor('2')" class="prof-ano-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition-all cursor-pointer flex items-center gap-1.5">
+                                <span>2º Ano</span>
+                                <span id="prof-count-ano-2" class="px-2 py-0.5 rounded-full text-[10px] bg-slate-200 text-slate-700">0</span>
+                            </button>
+                            <button type="button" data-prof-ano="3" onclick="selecionarAnoProfessor('3')" class="prof-ano-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition-all cursor-pointer flex items-center gap-1.5">
+                                <span>3º Ano</span>
+                                <span id="prof-count-ano-3" class="px-2 py-0.5 rounded-full text-[10px] bg-slate-200 text-slate-700">0</span>
+                            </button>
+                            <button type="button" data-prof-ano="todos" onclick="selecionarAnoProfessor('todos')" class="prof-ano-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition-all cursor-pointer flex items-center gap-1.5">
+                                <span>Todos os Anos</span>
+                                <span id="prof-count-ano-todos" class="px-2 py-0.5 rounded-full text-[10px] bg-slate-200 text-slate-700">0</span>
+                            </button>
+                        </div>
                         <div id="lista-disciplinas-professor" class="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
                     </div>
 
-                    <!-- RESUMO DAS AULAS EDITÁVEL -->
+                    <!-- RESUMO DAS AULAS EDITÁVEL (COM IMPRIMIR / PDF) -->
                     <div id="painel-resumo-aulas" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
                         <div class="flex flex-wrap items-center justify-between gap-3">
                             <div>
@@ -424,29 +490,28 @@
                                 </h3>
                                 <p class="text-xs text-slate-500">Registre e edite os conteúdos lecionados, datas e observações pedagógicas</p>
                             </div>
-                            <button type="button" onclick="abrirModalResumoAula()" class="px-3.5 py-2 bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold rounded-xl flex items-center gap-1.5">
-                                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Novo Resumo de Aula
-                            </button>
+                            <div class="flex flex-wrap items-center gap-2 no-print">
+                                <button type="button" onclick="imprimirResumoAulas()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl flex items-center gap-1.5">
+                                    <i data-lucide="printer" class="w-3.5 h-3.5"></i> Imprimir / PDF
+                                </button>
+                                <button type="button" onclick="abrirModalResumoAula()" class="px-3.5 py-2 bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold rounded-xl flex items-center gap-1.5">
+                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i> Novo Resumo de Aula
+                                </button>
+                            </div>
                         </div>
                         <div id="lista-resumo-aulas" class="space-y-3"></div>
                     </div>
 
-                    <!-- PAINEL DO ALUNO -->
-                    <div id="painel-aluno-resumo" class="hidden space-y-6">
+                    <div id="painel-aluno-resumo" class="hidden space-y-6 no-print">
                         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-wrap items-center justify-between gap-4">
                             <div>
                                 <span class="px-2.5 py-0.5 bg-emerald-100 text-emerald-800 text-[11px] font-bold rounded-full uppercase">Estudante Regular</span>
                                 <h2 id="aluno-dash-nome" class="text-lg font-extrabold text-slate-900 mt-1 break-words">--</h2>
                                 <p id="aluno-dash-info" class="text-xs text-slate-600 font-medium break-words">Matrícula: -- • Curso: --</p>
                             </div>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <button onclick="navegarPara('avaliacoes_ead')" class="px-4 py-2.5 bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold rounded-xl shadow-sm flex items-center gap-2 transition-colors">
-                                    <i data-lucide="file-check-2" class="w-4 h-4"></i> Avaliações EAD (Forms)
-                                </button>
-                                <button onclick="navegarPara('carteirinha')" class="px-4 py-2.5 bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold rounded-xl shadow-sm flex items-center gap-2 transition-colors">
-                                    <i data-lucide="id-card" class="w-4 h-4"></i> Ver Minha Carteira Digital
-                                </button>
-                            </div>
+                            <button onclick="navegarPara('carteirinha')" class="px-4 py-2.5 bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold rounded-xl shadow-sm flex items-center gap-2 transition-colors">
+                                <i data-lucide="id-card" class="w-4 h-4"></i> Ver Minha Carteira Digital
+                            </button>
                         </div>
 
                         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
@@ -475,36 +540,12 @@
                         </div>
                     </div>
 
-                    <!-- DISTRIBUIÇÃO DE TURMAS -->
-                    <div id="painel-admin-turmas" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                    <div id="painel-admin-turmas" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 no-print">
                         <h3 class="text-sm font-extrabold text-slate-800 uppercase mb-4 flex items-center gap-2">
                             <i data-lucide="layers" class="w-4 h-4 text-blue-800"></i> Distribuição de Alunos por Turma e Modalidade
                         </h3>
                         <div id="grid-resumo-turmas" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
                     </div>
-                </section>
-
-                <!-- VIEW: AVALIAÇÕES EAD (GOOGLE FORMS) -->
-                <section id="view-avaliacoes_ead" class="hidden space-y-6 fade-in">
-                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
-                        <div class="flex flex-wrap items-center gap-3 flex-1">
-                            <div class="relative flex-1 min-w-[200px]">
-                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-2.5"></i>
-                                <input type="text" id="busca-avaliacao-ead" onkeyup="renderizarAvaliacoesEAD()" placeholder="Buscar avaliação ou disciplina..." class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-blue-800 outline-none">
-                            </div>
-                            <select id="filtro-turma-ead" onchange="renderizarAvaliacoesEAD()" class="px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-slate-700">
-                                <option value="todas">Todas as Turmas EAD</option>
-                                <option value="1º Ano - EAD">1º Ano - EAD</option>
-                                <option value="2º Ano - EAD">2º Ano - EAD</option>
-                                <option value="3º Ano - EAD">3º Ano - EAD</option>
-                            </select>
-                        </div>
-                        <button id="btn-nova-avaliacao-ead" onclick="abrirModalAvaliacaoEAD()" class="hidden px-4 py-2 bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold rounded-xl shadow-sm flex items-center gap-2">
-                            <i data-lucide="plus-circle" class="w-4 h-4"></i> Novo Google Forms EAD
-                        </button>
-                    </div>
-
-                    <div id="grid-avaliacoes-ead" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
                 </section>
 
                 <!-- VIEW: ALUNOS -->
@@ -573,12 +614,20 @@
                         </div>
                     </div>
 
-                    <div id="diario-info-banner" class="bg-blue-50 border border-blue-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div id="diario-info-banner" class="bg-blue-50 border border-blue-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
                         <div>
                             <span class="font-bold text-blue-950" id="diario-disc-titulo">Disciplina Selecionada</span>
                             <span class="text-blue-700 ml-2" id="diario-disc-prof">Docente: --</span>
+                            <p class="text-[11px] text-slate-600 mt-1">
+                                Legenda: <strong class="text-emerald-700">Presença (P)</strong> • <strong class="text-rose-700">Falta (F)</strong> • <strong class="text-amber-700">Falta Justificada (FJ)</strong> <span class="text-slate-500">(não é computada como falta)</span>
+                            </p>
                         </div>
-                        <span class="font-semibold text-blue-800" id="diario-disc-ch">Carga Horária: --</span>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-semibold text-blue-800" id="diario-disc-ch">Carga Horária: --</span>
+                            <button type="button" id="btn-marcar-todos-presentes" onclick="marcarTodosPresentes()" class="hidden px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold rounded-lg shadow-sm flex items-center gap-1.5 transition-colors">
+                                <i data-lucide="check-check" class="w-3.5 h-3.5"></i> Marcar Todos Presentes
+                            </button>
+                        </div>
                     </div>
 
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
@@ -603,39 +652,70 @@
                     </div>
                 </section>
 
-                <!-- VIEW: BOLETIM INDIVIDUAL -->
+                <!-- VIEW: BOLETIM INDIVIDUAL (COM IMPRIMIR / PDF) -->
                 <section id="view-boletim" class="hidden space-y-6 fade-in">
-                    <div id="boletim-filtro-admin" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center gap-4">
+                    <div id="boletim-filtro-admin" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-end justify-between gap-4 no-print">
                         <div class="flex-1 min-w-[250px]">
                             <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Selecione o Estudante</label>
                             <select id="boletim-select-aluno" onchange="renderizarBoletim()" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-800"></select>
                         </div>
+                        <button type="button" onclick="imprimirBoletim()" class="px-4 py-2.5 bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold rounded-xl shadow-sm flex items-center gap-2">
+                            <i data-lucide="printer" class="w-4 h-4"></i> Imprimir / PDF
+                        </button>
                     </div>
 
-                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                        <div class="p-5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-4">
-                            <div>
-                                <h3 id="boletim-aluno-nome" class="text-base font-extrabold uppercase break-words">--</h3>
-                                <p id="boletim-aluno-detalhes" class="text-xs text-slate-300 mt-0.5 break-words">Matrícula: -- • Turma: --</p>
+                    <div id="boletim-print-area" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4 max-w-[210mm] mx-auto">
+                        <div class="flex items-center justify-between border-b-2 border-slate-900 pb-3 gap-3">
+                            <div class="w-12 h-12 rounded-lg border border-slate-300 p-1 flex items-center justify-center shrink-0 bg-white overflow-hidden">
+                                <img src="logo-itq.png" alt="Logo ITQ" class="w-full h-full object-contain">
+                            </div>
+                            <div class="text-center flex-1 leading-tight">
+                                <p class="text-[9px] font-extrabold uppercase tracking-wide text-slate-800">Secretaria Geral de Educação e Cultura da Igreja do Evangelho Quadrangular</p>
+                                <h2 class="text-[11px] font-extrabold uppercase text-blue-950 mt-0.5">Instituto Teológico Quadrangular ITQ/AL/001</h2>
+                                <p class="text-[8.5px] font-semibold text-slate-700">Rua Professor Virgílio Guedes - Lado Par, 1254 • CEP: 57.014-002 • Maceió-AL</p>
+                                <p class="text-[8.5px] font-semibold text-slate-700">Boletim Escolar Individual do Estudante</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-lg border border-slate-300 flex items-center justify-center shrink-0 bg-slate-200 overflow-hidden">
+                                <img src="logo-sgec.jpg" alt="Logo SGEC Quadrangular" class="w-full h-full object-cover">
                             </div>
                         </div>
+
+                        <div class="p-4 bg-slate-900 text-white rounded-xl flex flex-wrap items-center justify-between gap-4">
+                            <div>
+                                <h3 id="boletim-aluno-nome" class="text-sm font-extrabold uppercase break-words">--</h3>
+                                <p id="boletim-aluno-detalhes" class="text-xs text-slate-300 mt-0.5 break-words">Matrícula: -- • Turma: --</p>
+                            </div>
+                            <span id="boletim-ano-badge" class="px-3 py-1 bg-white/15 rounded-lg text-xs font-bold">Ano Letivo: 2026</span>
+                        </div>
+
                         <div class="overflow-x-auto">
-                            <table class="w-full text-left border-collapse">
+                            <table class="w-full text-left border-collapse border border-slate-300 text-xs">
                                 <thead>
-                                    <tr class="bg-slate-100 border-b border-slate-200 text-[11px] font-extrabold text-slate-600 uppercase">
-                                        <th class="py-3 px-4">Disciplina e Professor(a)</th>
-                                        <th class="py-3 px-3 text-center">CH</th>
-                                        <th class="py-3 px-3 text-center">Freq.</th>
-                                        <th class="py-3 px-3 text-center">Auto</th>
-                                        <th class="py-3 px-3 text-center">Som.</th>
-                                        <th class="py-3 px-3 text-center">Conc.</th>
-                                        <th class="py-3 px-3 text-center">Rec.</th>
-                                        <th class="py-3 px-3 text-center">Média</th>
-                                        <th class="py-3 px-4 text-center">Resultado</th>
+                                    <tr class="bg-slate-100 border-b border-slate-300 text-[11px] font-extrabold text-slate-700 uppercase">
+                                        <th class="border border-slate-300 py-2.5 px-3">Disciplina e Professor(a)</th>
+                                        <th class="border border-slate-300 py-2.5 px-2 text-center">CH</th>
+                                        <th class="border border-slate-300 py-2.5 px-2 text-center">Freq.</th>
+                                        <th class="border border-slate-300 py-2.5 px-2 text-center">Auto</th>
+                                        <th class="border border-slate-300 py-2.5 px-2 text-center">Som.</th>
+                                        <th class="border border-slate-300 py-2.5 px-2 text-center">Conc.</th>
+                                        <th class="border border-slate-300 py-2.5 px-2 text-center">Rec.</th>
+                                        <th class="border border-slate-300 py-2.5 px-2 text-center">Média</th>
+                                        <th class="border border-slate-300 py-2.5 px-3 text-center">Resultado</th>
                                     </tr>
                                 </thead>
                                 <tbody id="tabela-boletim-body" class="divide-y divide-slate-200 text-xs"></tbody>
                             </table>
+                        </div>
+
+                        <div class="pt-4 grid grid-cols-2 gap-8 text-center text-xs text-slate-700">
+                            <div>
+                                <div class="border-t border-slate-700 pt-1.5 font-bold">Secretaria Acadêmica</div>
+                                <p class="text-[10px] text-slate-500">ITQ/AL-001 • Maceió/AL</p>
+                            </div>
+                            <div>
+                                <div class="border-t border-slate-700 pt-1.5 font-bold">Diretoria Geral</div>
+                                <p class="text-[10px] text-slate-500">Instituto Teológico Quadrangular</p>
+                            </div>
                         </div>
                     </div>
                 </section>
@@ -658,23 +738,23 @@
                     </div>
 
                     <div id="carteirinha-print-wrapper" class="flex flex-col lg:flex-row items-center justify-center gap-8 py-4">
-                        <div class="id-card-box w-[340px] h-[215px] rounded-2xl bg-gradient-to-br from-blue-950 via-blue-900 to-slate-900 text-white p-5 shadow-xl relative overflow-hidden flex flex-col justify-between border border-blue-700/50">
-                            <div class="flex items-center justify-between border-b border-white/15 pb-2 gap-2">
-                                <div class="flex items-center gap-2 min-w-0">
-                                    <div class="w-9 h-9 rounded-lg bg-white p-1 flex items-center justify-center shrink-0 overflow-hidden">
+                        <div class="id-card-box w-[340px] h-[215px] rounded-2xl bg-gradient-to-br from-blue-950 via-blue-900 to-slate-900 text-white p-4 shadow-xl relative overflow-hidden flex flex-col justify-between border border-blue-700/50">
+                            <div class="flex items-center justify-between border-b border-white/15 pb-2 gap-1.5">
+                                <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                                    <div class="w-8 h-8 rounded-lg bg-white p-1 flex items-center justify-center shrink-0 overflow-hidden">
                                         <img src="logo-itq.png" alt="Logo ITQ" class="w-full h-full object-contain">
                                     </div>
-                                    <div class="min-w-0">
-                                        <h4 class="text-[10.5px] font-extrabold uppercase tracking-wider leading-tight truncate">Instituto Teológico Quadrangular</h4>
-                                        <p class="text-[8.5px] text-amber-300 font-semibold uppercase">Identidade Estudantil • ALAGOAS - BRASIL</p>
+                                    <div class="min-w-0 flex-1">
+                                        <h4 class="text-[9.5px] font-extrabold uppercase tracking-tight leading-tight whitespace-normal break-words">Instituto Teológico Quadrangular</h4>
+                                        <p class="text-[8px] text-amber-300 font-semibold uppercase leading-tight mt-0.5">Identidade Estudantil • ALAGOAS - BRASIL</p>
                                     </div>
                                 </div>
-                                <div class="w-9 h-9 rounded-lg bg-slate-200 flex items-center justify-center shrink-0 overflow-hidden border border-white/30" title="SGEC Quadrangular">
+                                <div class="w-8 h-8 rounded-lg bg-slate-200 flex items-center justify-center shrink-0 overflow-hidden border border-white/30" title="SGEC Quadrangular">
                                     <img src="logo-sgec.jpg" alt="Logo SGEC" class="w-full h-full object-cover">
                                 </div>
                             </div>
 
-                            <div class="my-auto py-1 space-y-2">
+                            <div class="my-auto py-1 space-y-1.5">
                                 <div>
                                     <p class="text-[8px] text-blue-300 uppercase font-bold">Nome do Aluno(a)</p>
                                     <p id="card-nome" class="text-sm font-extrabold uppercase truncate">--</p>
@@ -686,12 +766,18 @@
                                     </div>
                                     <div>
                                         <p class="text-[8px] text-blue-300 uppercase font-bold">CPF</p>
-                                        <p id="card-cpf" class="text-xs font-semibold">--</p>
+                                        <p id="card-cpf" class="text-xs font-mono font-semibold tracking-wide">--</p>
                                     </div>
                                 </div>
-                                <div>
-                                    <p class="text-[8px] text-blue-300 uppercase font-bold">Curso / Turma</p>
-                                    <p id="card-curso" class="text-xs font-bold truncate">--</p>
+                                <div class="grid grid-cols-3 gap-2">
+                                    <div class="col-span-2">
+                                        <p class="text-[8px] text-blue-300 uppercase font-bold">Curso / Turma</p>
+                                        <p id="card-curso" class="text-xs font-bold truncate">--</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-[8px] text-blue-300 uppercase font-bold">Validade</p>
+                                        <p id="card-validade" class="text-xs font-extrabold text-amber-300">--</p>
+                                    </div>
                                 </div>
                             </div>
 
@@ -728,7 +814,7 @@
                             </div>
 
                             <div class="text-[8px] text-slate-400 text-center border-t border-slate-200 pt-1.5">
-                                Documento pessoal e intransferível • Uso exclusivo para identificação estudantil.
+                                Documento pessoal e intransferível • Válido até <strong id="card-verso-validade" class="text-slate-600">--</strong>.
                             </div>
                         </div>
                     </div>
@@ -758,7 +844,7 @@
                             </div>
                             <div class="text-center flex-1 leading-tight">
                                 <p class="text-[9px] font-extrabold uppercase tracking-wide text-slate-800">Secretaria Geral de Educação e Cultura da Igreja do Evangelho Quadrangular</p>
-                                <h2 class="text-[11px] font-extrabold uppercase text-blue-950 mt-0.5">Instituto Teológico Quadrangular ITQ/AL/001 • ALAGOAS - BRASIL</h2>
+                                <h2 class="text-[11px] font-extrabold uppercase text-blue-950 mt-0.5">Instituto Teológico Quadrangular ITQ/AL/001</h2>
                                 <p class="text-[8.5px] font-semibold text-slate-700">Rua Professor Virgílio Guedes - Lado Par, 1254 CEP: 57.014-002 Maceió-AL Região Eclesiástica: 253 SGEC</p>
                                 <p class="text-[8.5px] font-semibold text-slate-700">Fone: <span id="hist-fone" contenteditable="true" class="hist-editable">(82) 99999-9999</span> • E-Mail: <span id="hist-email" contenteditable="true" class="hist-editable">itq253al@hotmail.com</span></p>
                             </div>
@@ -774,7 +860,7 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 bg-slate-50 px-3 py-2 rounded border border-slate-300 text-[9px]">
                             <div><span class="font-bold">ALUNO(A):</span> <span id="hist-nome" contenteditable="true" class="hist-editable font-extrabold uppercase">--</span></div>
                             <div><span class="font-bold">DATA DE INÍCIO:</span> <span id="hist-data-inicio" contenteditable="true" class="hist-editable font-semibold">16/02/2024</span></div>
-                            <div><span class="font-bold">CPF:</span> <span id="hist-cpf" contenteditable="true" class="hist-editable font-semibold">--</span></div>
+                            <div><span class="font-bold">CPF:</span> <span id="hist-cpf" contenteditable="true" class="hist-editable font-mono font-semibold">--</span></div>
                             <div><span class="font-bold">DATA DE CONCLUSÃO:</span> <span id="hist-data-conclusao" contenteditable="true" class="hist-editable font-semibold">20/12/2026</span></div>
                         </div>
 
@@ -799,6 +885,7 @@
 
                         <div class="pt-1 space-y-2 text-[8.5px]">
                             <p class="font-semibold">Local e data de expedição do Histórico Escolar: <span id="hist-expedicao" contenteditable="true" class="hist-editable font-bold">Maceió, 24 de Novembro de 2026</span></p>
+
                             <div class="grid grid-cols-3 gap-3 items-end pt-2">
                                 <div class="text-center">
                                     <div class="border-t border-slate-800 pt-1">
@@ -806,10 +893,12 @@
                                         <p class="text-[7.5px]">RG: <span id="hist-sec-rg" contenteditable="true" class="hist-editable">768481</span></p>
                                     </div>
                                 </div>
+
                                 <div class="h-14 border border-dashed border-slate-500 rounded flex flex-col items-center justify-center text-center px-2 bg-slate-50/60">
                                     <span class="text-[7px] font-bold uppercase text-slate-500">Espaço Reservado para Carimbo</span>
                                     <span class="text-[6.5px] text-slate-400">Secretaria / Diretoria ITQ</span>
                                 </div>
+
                                 <div class="text-center">
                                     <div class="border-t border-slate-800 pt-1">
                                         <p class="font-bold">Diretor(a): <span id="hist-dir-nome" contenteditable="true" class="hist-editable uppercase">LENI REIS DOS SANTOS FIGUEREDO</span></p>
@@ -852,7 +941,7 @@
                     <div id="relacao-print-area" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
                         <div class="border-b border-slate-300 pb-3 flex items-center justify-between">
                             <div>
-                                <h3 class="text-base font-extrabold text-slate-900 uppercase">Relação Oficial de Estudantes - ITQ • ALAGOAS - BRASIL</h3>
+                                <h3 class="text-base font-extrabold text-slate-900 uppercase">Relação Oficial de Estudantes - ITQ</h3>
                                 <p id="relacao-subtitulo" class="text-xs text-slate-600 font-semibold">Ano Letivo: 2026</p>
                             </div>
                             <span id="relacao-total-badge" class="px-3 py-1 bg-slate-100 rounded-lg text-xs font-extrabold text-slate-800">0 alunos</span>
@@ -875,59 +964,172 @@
 
                 <!-- VIEW: FINANCEIRO -->
                 <section id="view-financeiro" class="hidden space-y-6 fade-in">
-                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                        <div class="p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-end justify-between gap-4 no-print">
+                        <div class="flex-1 min-w-[220px]">
+                            <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Selecionar Estudante para Ficha Financeira Anual</label>
+                            <select id="financeiro-select-aluno" onchange="renderizarFinanceiro()" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-800"></select>
+                        </div>
+                        <div class="flex flex-wrap items-end gap-2">
                             <div>
-                                <h3 class="text-sm font-extrabold text-slate-900 uppercase">Controle de Mensalidades (Jan - Dez)</h3>
-                                <p class="text-xs text-slate-500">Clique sobre o mês para alternar entre Pago e Pendente</p>
+                                <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Valor Padrão (R$)</label>
+                                <input type="number" step="0.01" min="0" id="financeiro-valor-padrao" value="80.00" onchange="atualizarValorPadraoFinanceiro(this.value)" class="w-28 px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-extrabold text-slate-800">
+                            </div>
+                            <button type="button" onclick="aplicarValorPadraoTodosMeses()" title="Aplicar este valor aos 12 meses deste aluno" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold rounded-xl">
+                                Aplicar aos 12 Meses
+                            </button>
+                            <button type="button" onclick="imprimirFinanceiro()" class="px-4 py-2 bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold rounded-xl shadow-sm flex items-center gap-2">
+                                <i data-lucide="printer" class="w-4 h-4"></i> Imprimir Ficha / PDF
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="financeiro-print-area" class="bg-white p-6 rounded-2xl border border-slate-300 shadow-sm space-y-5 max-w-[210mm] mx-auto text-slate-900">
+                        <div class="flex items-center justify-between border-b-2 border-slate-900 pb-3 gap-3">
+                            <div class="w-12 h-12 rounded-lg border border-slate-300 p-1 flex items-center justify-center shrink-0 bg-white overflow-hidden">
+                                <img src="logo-itq.png" alt="Logo ITQ" class="w-full h-full object-contain">
+                            </div>
+                            <div class="text-center flex-1 leading-tight">
+                                <p class="text-[9px] font-extrabold uppercase tracking-wide text-slate-800">Secretaria Geral de Educação e Cultura da Igreja do Evangelho Quadrangular</p>
+                                <h2 class="text-[11px] font-extrabold uppercase text-blue-950 mt-0.5">Instituto Teológico Quadrangular ITQ/AL/001</h2>
+                                <p class="text-[8.5px] font-semibold text-slate-700">Rua Professor Virgílio Guedes - Lado Par, 1254 • CEP: 57.014-002 • Maceió-AL • Região Eclesiástica: 253 SGEC</p>
+                                <p class="text-[8.5px] font-semibold text-slate-700">Fone: (82) 99999-9999 • E-Mail: itq253al@hotmail.com</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-lg border border-slate-300 flex items-center justify-center shrink-0 bg-slate-200 overflow-hidden">
+                                <img src="logo-sgec.jpg" alt="Logo SGEC Quadrangular" class="w-full h-full object-cover">
                             </div>
                         </div>
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left border-collapse">
-                                <thead>
-                                    <tr class="bg-slate-100 border-b border-slate-200 text-[10px] font-extrabold text-slate-600 uppercase">
-                                        <th class="py-3 px-4">Aluno(a)</th>
-                                        <th class="py-3 px-2 text-center">Jan</th>
-                                        <th class="py-3 px-2 text-center">Fev</th>
-                                        <th class="py-3 px-2 text-center">Mar</th>
-                                        <th class="py-3 px-2 text-center">Abr</th>
-                                        <th class="py-3 px-2 text-center">Mai</th>
-                                        <th class="py-3 px-2 text-center">Jun</th>
-                                        <th class="py-3 px-2 text-center">Jul</th>
-                                        <th class="py-3 px-2 text-center">Ago</th>
-                                        <th class="py-3 px-2 text-center">Set</th>
-                                        <th class="py-3 px-2 text-center">Out</th>
-                                        <th class="py-3 px-2 text-center">Nov</th>
-                                        <th class="py-3 px-2 text-center">Dez</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="tabela-financeiro-body" class="divide-y divide-slate-200 text-xs"></tbody>
-                            </table>
+
+                        <div class="text-center">
+                            <h3 class="text-xs font-extrabold uppercase tracking-wider underline">Ficha Financeira Anual de Mensalidades</h3>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-300 text-xs">
+                            <div><span class="font-bold text-slate-600">ALUNO(A):</span> <span id="fin-aluno-nome" class="font-extrabold uppercase text-slate-900">--</span></div>
+                            <div><span class="font-bold text-slate-600">MATRÍCULA:</span> <span id="fin-aluno-matricula" class="font-mono font-bold text-blue-900">--</span></div>
+                            <div><span class="font-bold text-slate-600">TURMA / MODALIDADE:</span> <span id="fin-aluno-turma" class="font-bold text-slate-800">--</span></div>
+                            <div><span class="font-bold text-slate-600">ANO LETIVO:</span> <span id="fin-ano-letivo" class="font-extrabold text-slate-900">2026</span></div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                                <span class="font-bold text-slate-600 uppercase text-[10px]">Parcelas Pagas</span>
+                                <span id="fin-resumo-meses" class="font-extrabold text-slate-900">0 / 12 meses</span>
+                            </div>
+                            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+                                <span class="font-bold text-emerald-800 uppercase text-[10px]">Total Pago no Ano</span>
+                                <span id="fin-total-pago" class="font-extrabold text-emerald-800">R$ 0,00</span>
+                            </div>
+                            <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between">
+                                <span class="font-bold text-rose-800 uppercase text-[10px]">Total Pendente</span>
+                                <span id="fin-total-pendente" class="font-extrabold text-rose-800">R$ 0,00</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <p class="text-[11px] font-bold text-slate-600 uppercase mb-2 no-print">Clique no status para alternar Pago / Pendente e edite o valor ou a data de pagamento de cada mês:</p>
+                            <div id="grid-financeiro-meses" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5"></div>
+                        </div>
+
+                        <div class="pt-6 space-y-4 text-xs text-slate-800">
+                            <p class="font-semibold">Maceió-AL, <span id="fin-data-emissao">25 de Novembro de 2026</span>.</p>
+
+                            <div class="grid grid-cols-3 gap-4 items-end pt-4">
+                                <div class="text-center">
+                                    <div class="border-t border-slate-800 pt-1.5">
+                                        <p class="font-bold uppercase text-[11px]">Secretário(a)</p>
+                                        <p class="text-[10px] text-slate-600">Secretaria Acadêmica / Financeira</p>
+                                    </div>
+                                </div>
+
+                                <div class="h-14 border border-dashed border-slate-400 rounded flex flex-col items-center justify-center text-center px-2 bg-slate-50/60">
+                                    <span class="text-[8px] font-bold uppercase text-slate-500">Carimbo Oficial</span>
+                                    <span class="text-[7px] text-slate-400">ITQ/AL-001 • Maceió-AL</span>
+                                </div>
+
+                                <div class="text-center">
+                                    <div class="border-t border-slate-800 pt-1.5">
+                                        <p class="font-bold uppercase text-[11px]">Diretor(a)</p>
+                                        <p class="text-[10px] text-slate-600">Diretoria Geral ITQ</p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </section>
 
-                <!-- VIEW: CORPO DOCENTE E GRADE CURRICULAR -->
+                <!-- VIEW: CORPO DOCENTE E GRADE CURRICULAR POR ANO E MODALIDADE -->
                 <section id="view-docentes" class="hidden space-y-6 fade-in">
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-                            <div class="flex items-center justify-between">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div>
                                 <h3 class="text-sm font-extrabold text-slate-900 uppercase flex items-center gap-2">
-                                    <i data-lucide="user-check" class="w-4 h-4 text-blue-800"></i> Corpo Docente
+                                    <i data-lucide="layers" class="w-4 h-4 text-blue-800"></i> Grade Curricular por Ano e Modalidade (ALAGOAS - BRASIL)
                                 </h3>
-                                <button onclick="abrirModalProfessor()" class="px-3 py-1.5 bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold rounded-lg flex items-center gap-1.5">
-                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i> Novo Professor
+                                <p class="text-xs text-slate-500">Selecione o ano (1º, 2º ou 3º Ano) e a modalidade (Presencial ou EAD) para filtrar a grade</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" onclick="abrirModalRestaurarDisciplinas()" class="px-3.5 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl shadow-sm flex items-center gap-1.5 cursor-pointer">
+                                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Recuperar / Adicionar Grade
+                                </button>
+                                <button type="button" onclick="abrirModalProfessor()" class="px-3.5 py-2 bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold rounded-xl shadow-sm flex items-center gap-1.5 cursor-pointer">
+                                    <i data-lucide="user-plus" class="w-4 h-4"></i> Cadastrar Professor
+                                </button>
+                                <button type="button" onclick="abrirModalDisciplina()" class="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-xl shadow-sm flex items-center gap-1.5 cursor-pointer">
+                                    <i data-lucide="plus" class="w-4 h-4"></i> Nova Disciplina
                                 </button>
                             </div>
-                            <div id="lista-professores" class="space-y-2.5"></div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+                            <button type="button" data-grade-preset="todos" onclick="aplicarFiltroGradeRapido('todos')" class="grade-preset-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-blue-800 text-white cursor-pointer">Todas</button>
+                            <button type="button" data-grade-preset="1º Ano - Presencial" onclick="aplicarFiltroGradeRapido('1º Ano - Presencial')" class="grade-preset-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">1º Ano • Presencial</button>
+                            <button type="button" data-grade-preset="1º Ano - EAD" onclick="aplicarFiltroGradeRapido('1º Ano - EAD')" class="grade-preset-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">1º Ano • EAD</button>
+                            <button type="button" data-grade-preset="2º Ano - Presencial" onclick="aplicarFiltroGradeRapido('2º Ano - Presencial')" class="grade-preset-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">2º Ano • Presencial</button>
+                            <button type="button" data-grade-preset="2º Ano - EAD" onclick="aplicarFiltroGradeRapido('2º Ano - EAD')" class="grade-preset-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">2º Ano • EAD</button>
+                            <button type="button" data-grade-preset="3º Ano - Presencial" onclick="aplicarFiltroGradeRapido('3º Ano - Presencial')" class="grade-preset-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">3º Ano • Presencial</button>
+                            <button type="button" data-grade-preset="3º Ano - EAD" onclick="aplicarFiltroGradeRapido('3º Ano - EAD')" class="grade-preset-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">3º Ano • EAD</button>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Filtrar por Ano do Curso</label>
+                                <select id="filtro-grade-ano" onchange="renderizarDocentesEGrade()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-800">
+                                    <option value="todos">Todos os Anos (1º, 2º e 3º Ano)</option>
+                                    <option value="1">1º Ano</option>
+                                    <option value="2">2º Ano</option>
+                                    <option value="3">3º Ano</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Filtrar por Modalidade</label>
+                                <select id="filtro-grade-modalidade" onchange="renderizarDocentesEGrade()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-800">
+                                    <option value="todas">Todas as Modalidades (Presencial e EAD)</option>
+                                    <option value="Presencial">Presencial</option>
+                                    <option value="EAD">EAD</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                            <div class="flex items-center justify-between gap-2">
+                                <h3 class="text-sm font-extrabold text-slate-900 uppercase flex items-center gap-2">
+                                    <i data-lucide="user-check" class="w-4 h-4 text-blue-800"></i> Professores Cadastrados
+                                </h3>
+                                <button onclick="abrirModalProfessor()" class="px-3 py-1.5 bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold rounded-lg flex items-center gap-1.5 cursor-pointer">
+                                    <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Novo Professor
+                                </button>
+                            </div>
+                            <div id="lista-professores" class="space-y-2.5 max-h-[500px] overflow-y-auto pr-1"></div>
                         </div>
 
                         <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-                            <div class="flex items-center justify-between">
+                            <div class="flex items-center justify-between gap-2">
                                 <h3 class="text-sm font-extrabold text-slate-900 uppercase flex items-center gap-2">
                                     <i data-lucide="book-open" class="w-4 h-4 text-blue-800"></i> Grade Curricular & Atribuição
                                 </h3>
-                                <button onclick="abrirModalDisciplina()" class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-lg flex items-center gap-1.5">
+                                <button onclick="abrirModalDisciplina()" class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-lg flex items-center gap-1.5 cursor-pointer">
                                     <i data-lucide="plus" class="w-3.5 h-3.5"></i> Nova Disciplina
                                 </button>
                             </div>
@@ -936,54 +1138,135 @@
                     </div>
                 </section>
 
+                <!-- VIEW: PAINEL DE SEGURANÇA E ACESSOS TI (EXCLUSIVO ADMIN_TI) -->
+                <section id="view-ti" class="hidden space-y-6 fade-in">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <h3 class="text-sm font-extrabold text-slate-900 uppercase flex items-center gap-2">
+                                        <i data-lucide="history" class="w-4 h-4 text-blue-800"></i> Últimos Acessos ao Portal
+                                    </h3>
+                                    <p class="text-xs text-slate-500">Registro automático de data, hora e perfil de entrada</p>
+                                </div>
+                                <select id="ti-filtro-perfil" onchange="renderizarPainelTI()" class="px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs font-bold text-slate-700">
+                                    <option value="todos">Todos os Perfis</option>
+                                    <option value="diretor">Diretor(a)</option>
+                                    <option value="secretario">Secretário(a)</option>
+                                    <option value="coordenador">Coordenador(a)</option>
+                                    <option value="admin_ti">Admin TI</option>
+                                    <option value="professor">Docentes</option>
+                                    <option value="aluno">Alunos</option>
+                                </select>
+                            </div>
+                            <div class="overflow-x-auto max-h-[420px] overflow-y-auto border border-slate-200 rounded-xl">
+                                <table class="w-full text-left border-collapse text-xs">
+                                    <thead class="bg-slate-100 border-b border-slate-200 text-[11px] font-extrabold text-slate-600 uppercase sticky top-0">
+                                        <tr>
+                                            <th class="py-2.5 px-3">Data / Hora</th>
+                                            <th class="py-2.5 px-3">Usuário</th>
+                                            <th class="py-2.5 px-3">Perfil</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tabela-logs-ti" class="divide-y divide-slate-200"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                            <div>
+                                <h3 class="text-sm font-extrabold text-slate-900 uppercase flex items-center gap-2">
+                                    <i data-lucide="key-round" class="w-4 h-4 text-amber-600"></i> Redefinir Senha de Usuário
+                                </h3>
+                                <p class="text-xs text-slate-500">Defina uma nova senha provisória para qualquer conta do sistema</p>
+                            </div>
+
+                            <form id="form-ti-reset-senha" class="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Categoria da Conta</label>
+                                    <select id="ti-reset-categoria" onchange="popularUsuariosResetTI()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-bold">
+                                        <option value="admin">Equipe Administrativa (Diretor / Sec. / Coord. / TI)</option>
+                                        <option value="professor">Docente / Professor</option>
+                                        <option value="aluno">Aluno / Estudante</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Selecione o Usuário</label>
+                                    <select id="ti-reset-usuario" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-bold"></select>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Nova Senha</label>
+                                    <input type="text" id="ti-reset-nova-senha" required minlength="4" placeholder="Digite a nova senha (mín. 4 dígitos)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-mono font-bold">
+                                </div>
+                                <button type="submit" class="w-full py-2.5 bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold rounded-xl shadow-sm flex items-center justify-center gap-2">
+                                    <i data-lucide="shield-check" class="w-4 h-4"></i> Aplicar Nova Senha e Salvar na Nuvem
+                                </button>
+                            </form>
+
+                            <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-[11px] text-amber-900 leading-relaxed">
+                                <strong>Nota de Segurança:</strong> As senhas definidas aqui são sincronizadas com a nuvem e passam a valer imediatamente no próximo acesso do usuário.
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
             </div>
         </main>
     </div>
 
-    <!-- MODAL AVALIAÇÃO EAD (GOOGLE FORMS) -->
-    <div id="modal-avaliacao-ead" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden fade-in">
-            <div class="bg-indigo-800 px-6 py-4 flex items-center justify-between text-white">
-                <h3 id="modal-ead-titulo" class="font-bold text-sm">Cadastrar Avaliação EAD (Google Forms)</h3>
-                <button onclick="fecharModalAvaliacaoEAD()" class="text-indigo-200 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+    <!-- MODAL RECUPERAR / ADICIONAR DISCIPLINAS EM LOTE -->
+    <div id="modal-restaurar-disciplinas" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden fade-in my-auto">
+            <div class="bg-amber-700 px-6 py-4 flex items-center justify-between text-white">
+                <h3 class="font-bold text-sm">Recuperar ou Adicionar Disciplinas em Lote</h3>
+                <button onclick="fecharModalRestaurarDisciplinas()" class="text-amber-100 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
-            <form id="form-avaliacao-ead" class="p-6 space-y-4">
-                <input type="hidden" id="ead-id">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Título da Avaliação *</label>
-                    <input type="text" id="ead-titulo" required placeholder="Ex: Avaliação Somativa - Bibliologia" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm">
-                </div>
-                <div class="grid grid-cols-2 gap-3">
+            <div class="p-6 space-y-4">
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Se as disciplinas sumiram, você pode adicionar a grade completa de <strong>1º, 2º e 3º Ano</strong> na modalidade escolhida ou colar uma disciplina por linha para adicionar de uma vez.
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Turma EAD *</label>
-                        <select id="ead-turma" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm">
-                            <option value="1º Ano - EAD">1º Ano - EAD</option>
-                            <option value="2º Ano - EAD">2º Ano - EAD</option>
-                            <option value="3º Ano - EAD">3º Ano - EAD</option>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Modalidade para Grade Padrão</label>
+                        <select id="restaurar-modalidade" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm">
+                            <option value="Presencial">Presencial</option>
+                            <option value="EAD">EAD</option>
                         </select>
                     </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Prazo / Data Limite</label>
-                        <input type="date" id="ead-prazo" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm">
+                    <div class="flex items-end">
+                        <button type="button" onclick="restaurarGradeCompleta123()" class="w-full py-2.5 px-3 bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold rounded-lg cursor-pointer">
+                            Carregar Grade 1º, 2º e 3º Ano
+                        </button>
                     </div>
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Disciplina *</label>
-                    <input type="text" id="ead-disciplina" required placeholder="Ex: BIBLIOLOGIA" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm">
+
+                <div class="border-t border-slate-200 pt-3 space-y-2">
+                    <label class="block text-xs font-bold text-slate-700 uppercase">Ou cole o nome de várias disciplinas (1 por linha):</label>
+                    <textarea id="restaurar-lista-texto" rows="4" placeholder="Ex:&#10;BIBLIOLOGIA&#10;HERMENÊUTICA BÍBLICA&#10;HOMILÉTICA" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs"></textarea>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Ano da Lista</label>
+                            <select id="restaurar-ano-lista" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs">
+                                <option value="1">1º Ano</option>
+                                <option value="2">2º Ano</option>
+                                <option value="3">3º Ano</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Modalidade da Lista</label>
+                            <select id="restaurar-mod-lista" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs">
+                                <option value="Presencial">Presencial</option>
+                                <option value="EAD">EAD</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="fecharModalRestaurarDisciplinas()" class="px-4 py-2 text-xs font-bold text-slate-600 bg-slate-100 rounded-lg">Fechar</button>
+                        <button type="button" onclick="importarDisciplinasDaLista()" class="px-4 py-2 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg cursor-pointer">Adicionar Lista</button>
+                    </div>
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Link do Google Forms *</label>
-                    <input type="url" id="ead-url" required placeholder="https://docs.google.com/forms/d/e/..." class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Orientações aos Alunos EAD</label>
-                    <textarea id="ead-orientacoes" rows="2" placeholder="Ex: Preencher nome completo e matrícula antes de enviar." class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm"></textarea>
-                </div>
-                <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" onclick="fecharModalAvaliacaoEAD()" class="px-4 py-2 text-xs font-bold text-slate-600 bg-slate-100 rounded-lg">Cancelar</button>
-                    <button type="submit" class="px-5 py-2 text-xs font-bold text-white bg-indigo-700 hover:bg-indigo-800 rounded-lg">Salvar Avaliação</button>
-                </div>
-            </form>
+            </div>
         </div>
     </div>
 
@@ -1072,10 +1355,14 @@
                         </select>
                     </div>
                     <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Validade da Carteira</label>
+                        <input type="text" id="aluno-validade" placeholder="Ex: 31/12/2026" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm font-semibold">
+                    </div>
+                    <div>
                         <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Telefone / WhatsApp</label>
                         <input type="text" id="aluno-telefone" placeholder="(82) 99999-9999" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm">
                     </div>
-                    <div>
+                    <div class="sm:col-span-2">
                         <label class="block text-xs font-bold text-slate-700 uppercase mb-1">E-mail</label>
                         <input type="email" id="aluno-email" placeholder="aluno@email.com" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm">
                     </div>
@@ -1089,55 +1376,79 @@
     </div>
 
     <!-- MODAL PROFESSOR -->
-    <div id="modal-professor" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden fade-in">
+    <div id="modal-professor" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden fade-in my-auto">
             <div class="bg-blue-900 px-6 py-4 flex items-center justify-between text-white">
-                <h3 class="font-bold text-sm">Cadastrar / Editar Docente</h3>
+                <h3 id="modal-professor-titulo" class="font-bold text-sm">Cadastrar Novo Professor(a)</h3>
                 <button onclick="fecharModalProfessor()" class="text-blue-200 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
             <form id="form-professor" class="p-6 space-y-4">
                 <input type="hidden" id="prof-id">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nome do Professor(a) *</label>
-                    <input type="text" id="prof-nome" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nome Completo do Professor(a) *</label>
+                        <input type="text" id="prof-nome" required placeholder="Ex: Pr. Carlos Eduardo Mendes" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">CPF</label>
+                        <input type="text" id="prof-cpf" placeholder="000.000.000-00" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Modalidade de Atuação *</label>
+                        <select id="prof-modalidade" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm">
+                            <option value="Presencial e EAD">Presencial e EAD</option>
+                            <option value="Presencial">Presencial</option>
+                            <option value="EAD">EAD</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">E-mail de Acesso *</label>
+                        <input type="email" id="prof-email" required placeholder="professor@itq.edu.br" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Telefone / WhatsApp</label>
+                        <input type="text" id="prof-telefone" placeholder="(82) 99999-9999" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Formação / Titulação</label>
+                        <input type="text" id="prof-formacao" placeholder="Ex: Bacharel em Teologia" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Senha Inicial</label>
+                        <input type="text" id="prof-senha" value="itq2026" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm font-mono">
+                    </div>
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">E-mail de Acesso *</label>
-                    <input type="email" id="prof-email" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">WhatsApp</label>
-                    <input type="text" id="prof-telefone" placeholder="(82) 99999-9999" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Senha Inicial</label>
-                    <input type="text" id="prof-senha" value="itq2026" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm font-mono">
-                </div>
-                <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" onclick="fecharModalProfessor()" class="px-4 py-2 text-xs font-bold text-slate-600 bg-slate-100 rounded-lg">Cancelar</button>
-                    <button type="submit" class="px-5 py-2 text-xs font-bold text-white bg-blue-800 rounded-lg">Salvar Docente</button>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+                    <button type="button" onclick="fecharModalProfessor()" class="px-4 py-2 text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 text-xs font-bold text-white bg-blue-800 hover:bg-blue-900 rounded-lg">Salvar Professor(a)</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- MODAL DISCIPLINA -->
-    <div id="modal-disciplina" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden fade-in">
+    <!-- MODAL DISCIPLINA COM CAIXA DE SELEÇÃO CLICÁVEL -->
+    <div id="modal-disciplina" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden fade-in my-auto">
             <div class="bg-emerald-800 px-6 py-4 flex items-center justify-between text-white">
                 <h3 class="font-bold text-sm">Disciplina e Atribuição Docente</h3>
                 <button onclick="fecharModalDisciplina()" class="text-emerald-200 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
             <form id="form-disciplina" class="p-6 space-y-4">
                 <input type="hidden" id="disc-id">
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Selecionar Disciplina (Clique para escolher)</label>
+                    <div id="caixa-selecao-disciplinas" class="max-h-40 overflow-y-auto border border-slate-300 rounded-xl bg-slate-50 divide-y divide-slate-200"></div>
+                </div>
+
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nome da Disciplina *</label>
-                    <input type="text" id="disc-nome" required placeholder="Ex: Teologia Sistemática I" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm">
+                    <input type="text" id="disc-nome" required placeholder="Ex: Teologia Sistemática I" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm font-semibold">
                 </div>
                 <div class="grid grid-cols-3 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Ano (1, 2, 3)</label>
-                        <select id="disc-ano-curso" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm">
+                        <select id="disc-ano-curso" onchange="sincronizarTurmaComAnoEModalidade()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm">
                             <option value="1">1º Ano</option>
                             <option value="2">2º Ano</option>
                             <option value="3">3º Ano</option>
@@ -1178,22 +1489,42 @@
     </div>
 
     <script>
+        const STORAGE_KEY_ATUAL = 'itq_sistema_db_v25';
+        const CHAVES_ANTIGAS = ['itq_sistema_db_v24', 'itq_sistema_db_v23', 'itq_sistema_db_v22', 'itq_sistema_db_v21', 'itq_sistema_db_v20'];
+
         let db = {
             anosLetivos: ['2026'],
             anoAtual: '2026',
             alunos: [],
             professores: [],
             disciplinas: [],
-            avaliacoesEAD: [],
             notas: {},
             frequencias: {},
             financeiro: {},
+            valorMensalidadePadrao: 80,
             resumosAula: [],
-            configHistorico: {}
+            configHistorico: {},
+            logsAcesso: [],
+            senhasAdmin: {}
         };
-
         let usuarioLogado = null;
         let tipoCardAtivo = null;
+        let filtroGradePresetAtivo = 'todos';
+
+        const CATALOGO_DISCIPLINAS = [
+            { nome: 'BIBLIOLOGIA', creditos: 2, ch: 36, ano: '1' },
+            { nome: 'INTRODUÇÃO A TEOLOGIA', creditos: 2, ch: 36, ano: '1' },
+            { nome: 'HISTÓRIA DA IGREJA', creditos: 2, ch: 36, ano: '1' },
+            { nome: 'HERMENÊUTICA BÍBLICA', creditos: 2, ch: 36, ano: '2' },
+            { nome: 'EVANGELHOS', creditos: 4, ch: 72, ano: '2' },
+            { nome: 'TEOLOGIA SISTEMÁTICA I', creditos: 4, ch: 72, ano: '2' },
+            { nome: 'TEOLOGIA SISTEMÁTICA 2', creditos: 4, ch: 72, ano: '3' },
+            { nome: 'HOMILÉTICA', creditos: 2, ch: 36, ano: '3' },
+            { nome: 'ÉTICA CRISTÃ', creditos: 2, ch: 36, ano: '3' },
+            { nome: 'ESCATOLOGIA BÍBLICA', creditos: 2, ch: 36, ano: '3' },
+            { nome: 'ADMINISTRAÇÃO ECLESIÁSTICA', creditos: 2, ch: 36, ano: '3' },
+            { nome: 'MISSÕES E EVANGELISMO', creditos: 2, ch: 36, ano: '3' }
+        ];
 
         const CREDENCIAIS_ADMIN = {
             diretor: { user: 'diretor@itq.edu.br', pass: 'itq2026', nome: 'Diretoria Geral ITQ' },
@@ -1201,31 +1532,94 @@
             coordenador: { user: 'coordenacao@itq.edu.br', pass: 'itq2026', nome: 'Coordenação Pedagógica' },
             admin_ti: { user: 'admin@itq.edu.br', pass: 'admin123', nome: 'Suporte TI ITQ' }
         };
-
-        const MESES_KEYS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+        const MESES_CONFIG = [
+            { key: 'jan', label: 'Janeiro' },
+            { key: 'fev', label: 'Fevereiro' },
+            { key: 'mar', label: 'Março' },
+            { key: 'abr', label: 'Abril' },
+            { key: 'mai', label: 'Maio' },
+            { key: 'jun', label: 'Junho' },
+            { key: 'jul', label: 'Julho' },
+            { key: 'ago', label: 'Agosto' },
+            { key: 'set', label: 'Setembro' },
+            { key: 'out', label: 'Outubro' },
+            { key: 'nov', label: 'Novembro' },
+            { key: 'dez', label: 'Dezembro' }
+        ];
+        const MESES_KEYS = MESES_CONFIG.map(m => m.key);
 
         document.addEventListener('DOMContentLoaded', async () => {
             lucide.createIcons();
             carregarDadosLocais();
-
             const urlParams = new URLSearchParams(window.location.search);
             const matriculaValidar = urlParams.get('validar');
-
             if (matriculaValidar) {
                 iniciarModoValidacaoPublica(matriculaValidar.trim());
                 return;
             }
-
             document.getElementById('diario-data').valueAsDate = new Date();
             document.getElementById('resumo-data').valueAsDate = new Date();
             await sincronizarComNuvem(false);
             verificarSessaoSalva();
         });
 
+        function mascararCPF(cpf) {
+            if (!cpf || String(cpf).trim() === '') return '-';
+            const digitos = String(cpf).replace(/\D/g, '');
+            if (digitos.length === 11) {
+                return `***.${digitos.slice(3, 6)}.${digitos.slice(6, 9)}-**`;
+            }
+            const texto = String(cpf).trim();
+            if (texto.length <= 4) return texto;
+            return texto.slice(0, 2) + '***' + texto.slice(-2);
+        }
+
+        function formatarMoeda(valor) {
+            const num = parseFloat(valor);
+            const v = isNaN(num) ? 0 : num;
+            return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        function formatarDataBR(isoDate) {
+            if (!isoDate || typeof isoDate !== 'string') return '';
+            const partes = isoDate.split('-');
+            if (partes.length === 3) return `${partes[2]}/${partes[1]}/${partes[0]}`;
+            return isoDate;
+        }
+
+        function obterRegistroMesFinanceiro(finAluno, mesKey) {
+            const raw = finAluno ? finAluno[mesKey] : null;
+            const padrao = parseFloat(db.valorMensalidadePadrao);
+            const valorBase = isNaN(padrao) ? 80 : padrao;
+
+            if (raw && typeof raw === 'object') {
+                const v = parseFloat(raw.valor);
+                return {
+                    pago: !!raw.pago,
+                    valor: isNaN(v) ? valorBase : v,
+                    data: raw.data || ''
+                };
+            }
+            return {
+                pago: !!raw,
+                valor: valorBase,
+                data: ''
+            };
+        }
+
+        function obterValidadeCarteira(aluno) {
+            if (aluno && aluno.validade && String(aluno.validade).trim() !== '') {
+                return String(aluno.validade).trim();
+            }
+            const ano = (aluno && aluno.anoLetivo) || db.anoAtual || '2026';
+            return `31/12/${ano}`;
+        }
+
         function normalizarListaAlunos(lista) {
             if (!Array.isArray(lista)) return [];
             return lista.map((a, idx) => {
                 const mat = String(a.matricula || a.Matricula || `${db.anoAtual}${String(idx + 1).padStart(4, '0')}`);
+                const anoAl = String(a.anoLetivo || a.ano || db.anoAtual);
                 return {
                     ...a,
                     id: a.id ? String(a.id) : `alu_${mat}_${idx}`,
@@ -1236,7 +1630,8 @@
                     situacao: a.situacao || a.Situacao || a.status || a.Status || 'Ativo',
                     telefone: a.telefone || a.Telefone || a.whatsapp || '',
                     email: a.email || a.Email || '',
-                    anoLetivo: String(a.anoLetivo || a.ano || db.anoAtual)
+                    validade: a.validade || a.Validade || `31/12/${anoAl}`,
+                    anoLetivo: anoAl
                 };
             });
         }
@@ -1247,6 +1642,9 @@
                 ...p,
                 id: p.id ? String(p.id) : `prof_${idx + 1}`,
                 nome: p.nome || p.Nome || 'Docente',
+                cpf: p.cpf || p.CPF || '',
+                modalidade: p.modalidade || p.Modalidade || 'Presencial e EAD',
+                formacao: p.formacao || p.Formacao || '',
                 email: p.email || p.Email || `docente${idx + 1}@itq.edu.br`,
                 telefone: p.telefone || p.Telefone || '',
                 senha: p.senha || 'itq2026'
@@ -1261,7 +1659,7 @@
                 return {
                     ...d,
                     id: d.id ? String(d.id) : `disc_${idx + 1}`,
-                    nome: d.nome || d.Nome || 'Disciplina',
+                    nome: String(d.nome || d.Nome || 'Disciplina').trim().toUpperCase(),
                     anoCurso: String(d.anoCurso || d.ano || anoInferido),
                     creditos: parseInt(d.creditos || d.Credito) || 2,
                     ch: parseInt(d.ch || d.CH) || 36,
@@ -1272,20 +1670,32 @@
             });
         }
 
+        function mesclarDisciplinasSemPerder(listaAtual, listaNova) {
+            const mapa = new Map();
+            normalizarListaDisciplinas(listaAtual).forEach(d => {
+                const chave = `${d.anoLetivo}_${d.turma}_${d.nome}`;
+                mapa.set(chave, d);
+            });
+            normalizarListaDisciplinas(listaNova).forEach(d => {
+                const chave = `${d.anoLetivo}_${d.turma}_${d.nome}`;
+                const anterior = mapa.get(chave);
+                mapa.set(chave, anterior ? { ...anterior, ...d, id: anterior.id || d.id } : d);
+            });
+            return Array.from(mapa.values());
+        }
+
         function mesclarDadosNuvem(dadosNuvem) {
             if (!dadosNuvem || typeof dadosNuvem !== 'object') return false;
             let recebeuAlgo = false;
 
             if (Array.isArray(dadosNuvem.anosLetivos) && dadosNuvem.anosLetivos.length > 0) {
-                db.anosLetivos = dadosNuvem.anosLetivos.map(String);
+                db.anosLetivos = Array.from(new Set([...db.anosLetivos, ...dadosNuvem.anosLetivos.map(String)]));
             }
             if (dadosNuvem.anoAtual) {
                 db.anoAtual = String(dadosNuvem.anoAtual);
             }
-            if (Array.isArray(dadosNuvem.alunos)) {
-                if (dadosNuvem.alunos.length > 0) {
-                    db.alunos = normalizarListaAlunos(dadosNuvem.alunos);
-                }
+            if (Array.isArray(dadosNuvem.alunos) && dadosNuvem.alunos.length > 0) {
+                db.alunos = normalizarListaAlunos(dadosNuvem.alunos);
                 recebeuAlgo = true;
             }
             if (Array.isArray(dadosNuvem.professores) && dadosNuvem.professores.length > 0) {
@@ -1293,30 +1703,36 @@
                 recebeuAlgo = true;
             }
             if (Array.isArray(dadosNuvem.disciplinas) && dadosNuvem.disciplinas.length > 0) {
-                db.disciplinas = normalizarListaDisciplinas(dadosNuvem.disciplinas);
+                db.disciplinas = mesclarDisciplinasSemPerder(db.disciplinas, dadosNuvem.disciplinas);
                 recebeuAlgo = true;
             }
-            if (Array.isArray(dadosNuvem.avaliacoesEAD)) {
-                db.avaliacoesEAD = dadosNuvem.avaliacoesEAD;
-            }
             if (dadosNuvem.notas && typeof dadosNuvem.notas === 'object') {
-                db.notas = dadosNuvem.notas;
+                db.notas = { ...db.notas, ...dadosNuvem.notas };
             } else if (dadosNuvem.boletim && typeof dadosNuvem.boletim === 'object') {
-                db.notas = dadosNuvem.boletim;
+                db.notas = { ...db.notas, ...dadosNuvem.boletim };
             }
             if (dadosNuvem.frequencias && typeof dadosNuvem.frequencias === 'object') {
-                db.frequencias = dadosNuvem.frequencias;
+                db.frequencias = { ...db.frequencias, ...dadosNuvem.frequencias };
             } else if (dadosNuvem.diarioDatas && typeof dadosNuvem.diarioDatas === 'object') {
-                db.frequencias = dadosNuvem.diarioDatas;
+                db.frequencias = { ...db.frequencias, ...dadosNuvem.diarioDatas };
             }
             if (dadosNuvem.financeiro && typeof dadosNuvem.financeiro === 'object') {
-                db.financeiro = dadosNuvem.financeiro;
+                db.financeiro = { ...db.financeiro, ...dadosNuvem.financeiro };
             }
-            if (Array.isArray(dadosNuvem.resumosAula)) {
+            if (typeof dadosNuvem.valorMensalidadePadrao === 'number') {
+                db.valorMensalidadePadrao = dadosNuvem.valorMensalidadePadrao;
+            }
+            if (Array.isArray(dadosNuvem.resumosAula) && dadosNuvem.resumosAula.length > 0) {
                 db.resumosAula = dadosNuvem.resumosAula;
             }
             if (dadosNuvem.configHistorico && typeof dadosNuvem.configHistorico === 'object') {
-                db.configHistorico = dadosNuvem.configHistorico;
+                db.configHistorico = { ...db.configHistorico, ...dadosNuvem.configHistorico };
+            }
+            if (Array.isArray(dadosNuvem.logsAcesso) && dadosNuvem.logsAcesso.length > 0) {
+                db.logsAcesso = dadosNuvem.logsAcesso;
+            }
+            if (dadosNuvem.senhasAdmin && typeof dadosNuvem.senhasAdmin === 'object') {
+                db.senhasAdmin = { ...db.senhasAdmin, ...dadosNuvem.senhasAdmin };
             }
             return recebeuAlgo;
         }
@@ -1326,7 +1742,6 @@
             document.getElementById('app-container').classList.add('hidden');
             const screen = document.getElementById('validacao-publica-screen');
             screen.classList.remove('hidden');
-
             document.getElementById('validacao-loading').classList.remove('hidden');
             document.getElementById('validacao-resultado').classList.add('hidden');
 
@@ -1345,7 +1760,6 @@
             const aluno = db.alunos.find(a => String(a.matricula).toLowerCase() === String(matricula).toLowerCase());
             const banner = document.getElementById('validacao-status-banner');
             const dadosBox = document.getElementById('validacao-dados-aluno');
-
             document.getElementById('validacao-loading').classList.add('hidden');
             document.getElementById('validacao-resultado').classList.remove('hidden');
             document.getElementById('val-timestamp').textContent = new Date().toLocaleString('pt-BR');
@@ -1365,6 +1779,7 @@
                 document.getElementById('val-curso').textContent = `Teologia (${aluno.turma.includes('EAD') ? 'EAD' : 'Presencial'})`;
                 document.getElementById('val-ano').textContent = aluno.anoLetivo || db.anoAtual;
                 document.getElementById('val-turma').textContent = aluno.turma;
+                document.getElementById('val-validade').textContent = obterValidadeCarteira(aluno);
                 const sitEl = document.getElementById('val-situacao');
                 sitEl.textContent = aluno.situacao.toUpperCase();
                 sitEl.className = 'font-extrabold mt-0.5 text-emerald-700';
@@ -1383,6 +1798,7 @@
                 document.getElementById('val-curso').textContent = `Teologia (${aluno.turma.includes('EAD') ? 'EAD' : 'Presencial'})`;
                 document.getElementById('val-ano').textContent = aluno.anoLetivo || db.anoAtual;
                 document.getElementById('val-turma').textContent = aluno.turma;
+                document.getElementById('val-validade').textContent = obterValidadeCarteira(aluno);
                 const sitEl = document.getElementById('val-situacao');
                 sitEl.textContent = aluno.situacao.toUpperCase();
                 sitEl.className = 'font-extrabold mt-0.5 text-rose-700';
@@ -1409,7 +1825,17 @@
         }
 
         function carregarDadosLocais() {
-            const salvo = localStorage.getItem('itq_sistema_db_v23');
+            let salvo = localStorage.getItem(STORAGE_KEY_ATUAL);
+            if (!salvo) {
+                for (const chaveAntiga of CHAVES_ANTIGAS) {
+                    const antigo = localStorage.getItem(chaveAntiga);
+                    if (antigo) {
+                        salvo = antigo;
+                        break;
+                    }
+                }
+            }
+
             if (salvo) {
                 try {
                     const parsed = JSON.parse(salvo);
@@ -1417,10 +1843,13 @@
                     db.alunos = normalizarListaAlunos(db.alunos);
                     db.professores = normalizarListaProfessores(db.professores);
                     db.disciplinas = normalizarListaDisciplinas(db.disciplinas);
-                    if (!Array.isArray(db.avaliacoesEAD)) db.avaliacoesEAD = [];
                     if (!db.financeiro) db.financeiro = {};
+                    if (typeof db.valorMensalidadePadrao !== 'number') db.valorMensalidadePadrao = 80;
                     if (!Array.isArray(db.resumosAula)) db.resumosAula = [];
                     if (!db.configHistorico) db.configHistorico = {};
+                    if (!Array.isArray(db.logsAcesso)) db.logsAcesso = [];
+                    if (!db.senhasAdmin || typeof db.senhasAdmin !== 'object') db.senhasAdmin = {};
+                    salvarDadosLocais();
                 } catch (e) {}
             } else {
                 popularDadosIniciaisExemplo();
@@ -1428,35 +1857,23 @@
         }
 
         function salvarDadosLocais() {
-            localStorage.setItem('itq_sistema_db_v23', JSON.stringify(db));
+            localStorage.setItem(STORAGE_KEY_ATUAL, JSON.stringify(db));
         }
 
         function popularDadosIniciaisExemplo() {
             db.professores = [
-                { id: 'prof_1', nome: 'Pr. Carlos Eduardo Mendes', email: 'carlos@itq.edu.br', telefone: '(82) 99911-2233', senha: '123' },
-                { id: 'prof_2', nome: 'Profa. Ana Beatriz Silva', email: 'ana@itq.edu.br', telefone: '(82) 99944-5566', senha: '123' }
+                { id: 'prof_1', nome: 'Pr. Carlos Eduardo Mendes', cpf: '111.222.333-44', modalidade: 'Presencial e EAD', formacao: 'Bacharel em Teologia', email: 'carlos@itq.edu.br', telefone: '(82) 99911-2233', senha: '123' },
+                { id: 'prof_2', nome: 'Profa. Ana Beatriz Silva', cpf: '222.333.444-55', modalidade: 'Presencial e EAD', formacao: 'Mestre em Teologia', email: 'ana@itq.edu.br', telefone: '(82) 99944-5566', senha: '123' }
             ];
             db.disciplinas = [
                 { id: 'disc_1', nome: 'BIBLIOLOGIA', anoCurso: '1', creditos: 2, ch: 36, turma: '1º Ano - Presencial', professorId: 'prof_1', anoLetivo: '2026' },
-                { id: 'disc_2', nome: 'INTRODUÇÃO A TEOLOGIA', anoCurso: '1', creditos: 2, ch: 36, turma: '1º Ano - Presencial', professorId: 'prof_2', anoLetivo: '2026' },
+                { id: 'disc_2', nome: 'INTRODUÇÃO A TEOLOGIA', anoCurso: '1', creditos: 2, ch: 36, turma: '1º Ano - EAD', professorId: 'prof_2', anoLetivo: '2026' },
                 { id: 'disc_3', nome: 'EVANGELHOS', anoCurso: '2', creditos: 4, ch: 72, turma: '2º Ano - Presencial', professorId: 'prof_1', anoLetivo: '2026' },
                 { id: 'disc_4', nome: 'TEOLOGIA SISTEMÁTICA 2', anoCurso: '3', creditos: 4, ch: 72, turma: '3º Ano - Presencial', professorId: 'prof_2', anoLetivo: '2026' }
             ];
             db.alunos = [
-                { id: 'alu_1', matricula: '20260001', nome: 'João Pedro da Silva', cpf: '123.456.789-00', turma: '1º Ano - Presencial', situacao: 'Ativo', telefone: '(82) 98888-1111', email: 'joao@aluno.itq.br', senha: '123', anoLetivo: '2026' },
-                { id: 'alu_2', matricula: '20260002', nome: 'Maria Clara Oliveira', cpf: '234.567.890-11', turma: '1º Ano - EAD', situacao: 'Ativo', telefone: '(82) 98888-2222', email: 'maria@aluno.itq.br', senha: '123', anoLetivo: '2026' }
-            ];
-            db.avaliacoesEAD = [
-                {
-                    id: 'ead_1',
-                    titulo: 'Avaliação Online - Introdução às Escrituras',
-                    turma: '1º Ano - EAD',
-                    disciplina: 'BIBLIOLOGIA',
-                    prazo: '2026-12-20',
-                    url: 'https://docs.google.com/forms/',
-                    orientacoes: 'Responda com atenção e informe seu nome completo e matrícula.',
-                    anoLetivo: '2026'
-                }
+                { id: 'alu_1', matricula: '20260001', nome: 'João Pedro da Silva', cpf: '123.456.789-00', turma: '1º Ano - Presencial', situacao: 'Ativo', validade: '31/12/2026', telefone: '(82) 98888-1111', email: 'joao@aluno.itq.br', senha: '123', anoLetivo: '2026' },
+                { id: 'alu_2', matricula: '20260002', nome: 'Maria Clara Oliveira', cpf: '234.567.890-11', turma: '1º Ano - EAD', situacao: 'Ativo', validade: '31/12/2026', telefone: '(82) 98888-2222', email: 'maria@aluno.itq.br', senha: '123', anoLetivo: '2026' }
             ];
             db.resumosAula = [
                 { id: 'res_1', data: '2026-11-20', turma: '1º Ano - Presencial', disciplina: 'BIBLIOLOGIA', conteudo: 'Estudo sobre revelação geral e especial, inspiração plenária e verbal das Escrituras.' }
@@ -1480,6 +1897,12 @@
                 if (usuarioLogado) {
                     atualizarInterfaceGeral();
                     renderizarTabelaAlunos();
+                    if (!document.getElementById('view-docentes').classList.contains('hidden')) {
+                        renderizarDocentesEGrade();
+                    }
+                    if (!document.getElementById('view-ti').classList.contains('hidden')) {
+                        renderizarPainelTI();
+                    }
                 }
             } catch (e) {
                 console.warn('Erro na sincronização com Google Apps Script:', e);
@@ -1532,21 +1955,21 @@
 
             if (['diretor', 'secretario', 'coordenador', 'admin_ti'].includes(role)) {
                 const cred = CREDENCIAIS_ADMIN[role];
-                const customPass = localStorage.getItem(`itq_pass_${role}`) || cred.pass;
+                const customPass = (db.senhasAdmin && db.senhasAdmin[role]) || localStorage.getItem(`itq_pass_${role}`) || cred.pass;
                 if ((user === cred.user || user === role) && pass === customPass) {
-                    iniciarSessao({ role, nome: cred.nome, id: role });
+                    iniciarSessao({ role, nome: cred.nome, id: role, identificador: cred.user }, true);
                     return;
                 }
             } else if (role === 'professor') {
                 const prof = db.professores.find(p => p.email.toLowerCase() === user && (p.senha || 'itq2026') === pass);
                 if (prof) {
-                    iniciarSessao({ role: 'professor', nome: prof.nome, id: prof.id, email: prof.email });
+                    iniciarSessao({ role: 'professor', nome: prof.nome, id: prof.id, email: prof.email, identificador: prof.email }, true);
                     return;
                 }
             } else if (role === 'aluno') {
                 const aluno = db.alunos.find(a => (String(a.matricula).toLowerCase() === user || (a.email && a.email.toLowerCase() === user)) && (a.senha || String(a.cpf || '').replace(/\D/g, '').slice(0, 6)) === pass);
                 if (aluno) {
-                    iniciarSessao({ role: 'aluno', nome: aluno.nome, id: aluno.id, matricula: aluno.matricula });
+                    iniciarSessao({ role: 'aluno', nome: aluno.nome, id: aluno.id, matricula: aluno.matricula, identificador: aluno.matricula }, true);
                     return;
                 }
             }
@@ -1555,9 +1978,22 @@
             document.getElementById('login-error-text').textContent = 'Usuário, matrícula ou senha incorretos.';
         });
 
-        function iniciarSessao(usuario) {
+        async function iniciarSessao(usuario, registrarLog = false) {
             usuarioLogado = usuario;
-            sessionStorage.setItem('itq_sessao_v23', JSON.stringify(usuario));
+            sessionStorage.setItem('itq_sessao_v25', JSON.stringify(usuario));
+
+            if (registrarLog) {
+                if (!Array.isArray(db.logsAcesso)) db.logsAcesso = [];
+                db.logsAcesso.unshift({
+                    dataHora: new Date().toLocaleString('pt-BR'),
+                    nome: usuario.nome,
+                    role: usuario.role,
+                    identificador: usuario.identificador || usuario.id || '-'
+                });
+                if (db.logsAcesso.length > 100) db.logsAcesso = db.logsAcesso.slice(0, 100);
+                salvarNaNuvem();
+            }
+
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('app-container').classList.remove('hidden');
             configurarPermissoesInterface();
@@ -1565,15 +2001,30 @@
         }
 
         function verificarSessaoSalva() {
-            const sessao = sessionStorage.getItem('itq_sessao_v23');
+            const sessao = sessionStorage.getItem('itq_sessao_v25') || sessionStorage.getItem('itq_sessao_v24');
             if (sessao) {
-                iniciarSessao(JSON.parse(sessao));
+                iniciarSessao(JSON.parse(sessao), false);
             }
         }
 
         function logout() {
             usuarioLogado = null;
-            sessionStorage.removeItem('itq_sessao_v23');
+            sessionStorage.removeItem('itq_sessao_v25');
+            sessionStorage.removeItem('itq_sessao_v24');
+
+            const formLogin = document.getElementById('login-form');
+            if (formLogin) formLogin.reset();
+            const userInput = document.getElementById('login-user');
+            const passInput = document.getElementById('login-pass');
+            if (userInput) userInput.value = '';
+            if (passInput) passInput.value = '';
+            ajustarPlaceholderLogin();
+
+            document.getElementById('login-error').classList.add('hidden');
+            document.getElementById('login-info').classList.add('hidden');
+            document.getElementById('user-display-name').textContent = '';
+            document.getElementById('user-display-role').textContent = '';
+
             document.getElementById('app-container').classList.add('hidden');
             document.getElementById('login-screen').classList.remove('hidden');
         }
@@ -1607,6 +2058,8 @@
                 if (idx === -1) { alert('Professor não encontrado.'); return; }
                 db.professores[idx].senha = nova;
             } else {
+                if (!db.senhasAdmin) db.senhasAdmin = {};
+                db.senhasAdmin[role] = nova;
                 localStorage.setItem(`itq_pass_${role}`, nova);
             }
 
@@ -1626,7 +2079,6 @@
                 professor: 'Docente / Professor',
                 aluno: 'Estudante'
             };
-
             document.getElementById('user-display-name').textContent = usuarioLogado.nome;
             document.getElementById('user-display-role').textContent = roleLabels[usuarioLogado.role] || usuarioLogado.role;
 
@@ -1639,42 +2091,39 @@
             document.getElementById('global-filters').classList.toggle('hidden', isAluno);
 
             let itensMenu = [];
-
             if (isAdmin) {
                 itensMenu = [
                     { id: 'dashboard', label: 'Dashboard Geral', icon: 'layout-dashboard' },
                     { id: 'alunos', label: 'Alunos & Matrículas', icon: 'users' },
-                    { id: 'avaliacoes_ead', label: 'Avaliações EAD (Forms)', icon: 'file-check-2' },
                     { id: 'diario', label: 'Diário & Notas', icon: 'clipboard-check' },
                     { id: 'boletim', label: 'Boletim Escolar', icon: 'file-spreadsheet' },
                     { id: 'carteirinha', label: 'Carteira Digital', icon: 'id-card' },
                     { id: 'historico', label: 'Histórico Escolar', icon: 'scroll-text' },
                     { id: 'relacao', label: 'Relação por Ano', icon: 'list-ordered' },
                     { id: 'financeiro', label: 'Controle Financeiro', icon: 'wallet' },
-                    { id: 'docentes', label: 'Docentes & Grade', icon: 'book-open' }
+                    { id: 'docentes', label: 'Grade (1º–3º) & Docentes', icon: 'book-open' }
                 ];
+                if (usuarioLogado.role === 'admin_ti') {
+                    itensMenu.push({ id: 'ti', label: 'Segurança & Acessos TI', icon: 'shield-alert' });
+                }
             } else if (isProf) {
                 itensMenu = [
                     { id: 'dashboard', label: 'Minhas Disciplinas', icon: 'book-marked' },
-                    { id: 'avaliacoes_ead', label: 'Avaliações EAD (Forms)', icon: 'file-check-2' },
                     { id: 'diario', label: 'Diário & Notas', icon: 'clipboard-check' },
                     { id: 'boletim', label: 'Consultar Boletins', icon: 'file-spreadsheet' }
                 ];
             } else if (isAluno) {
-                const aluno = db.alunos.find(a => a.id === usuarioLogado.id);
-                const isEAD = aluno && String(aluno.turma || '').toUpperCase().includes('EAD');
                 itensMenu = [
                     { id: 'dashboard', label: 'Meu Painel & Notas', icon: 'graduation-cap' },
-                    ...(isEAD ? [{ id: 'avaliacoes_ead', label: 'Avaliações EAD (Forms)', icon: 'file-check-2' }] : []),
                     { id: 'boletim', label: 'Boletim Detalhado', icon: 'file-spreadsheet' },
                     { id: 'carteirinha', label: 'Minha Carteira Digital', icon: 'id-card' }
                 ];
             }
 
             nav.innerHTML = itensMenu.map(item => `
-                <button onclick="navegarPara('${item.id}')" data-nav="${item.id}" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-300 hover:bg-slate-800 hover:text-white transition-colors">
-                    <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0"></i>
-                    <span class="truncate">${item.label}</span>
+                <button onclick="navegarPara('${item.id}')" data-nav="${item.id}" class="nav-btn w-full flex flex-col items-center justify-center gap-1.5 px-3 py-3 rounded-xl text-xs font-bold text-slate-300 hover:bg-slate-800 hover:text-white transition-colors text-center">
+                    <i data-lucide="${item.icon}" class="w-6 h-6 shrink-0"></i>
+                    <span class="leading-tight break-words">${item.label}</span>
                 </button>
             `).join('');
 
@@ -1683,6 +2132,8 @@
         }
 
         function navegarPara(viewId) {
+            if (viewId === 'ti' && usuarioLogado.role !== 'admin_ti') return;
+
             document.querySelectorAll('main section').forEach(sec => sec.classList.add('hidden'));
             const target = document.getElementById(`view-${viewId}`);
             if (target) target.classList.remove('hidden');
@@ -1700,151 +2151,33 @@
             const titulos = {
                 dashboard: 'Painel Acadêmico',
                 alunos: 'Gestão de Alunos e Matrículas',
-                avaliacoes_ead: 'Avaliações EAD • Google Forms',
                 diario: 'Diário de Classe, Frequência e Notas',
                 boletim: 'Boletim Individual do Estudante',
                 carteirinha: 'Carteira de Identificação Estudantil',
                 historico: 'Histórico Escolar Oficial (A4)',
                 relacao: 'Relação de Alunos por Ano Letivo',
-                financeiro: 'Controle Financeiro Mensal',
-                docentes: 'Corpo Docente e Grade Curricular'
+                financeiro: 'Ficha Financeira Anual e Controle de Mensalidades',
+                docentes: 'Grade Curricular (1º–3º Ano • Presencial / EAD) & Docentes',
+                ti: 'Auditoria de Acessos e Segurança TI'
             };
-
             document.getElementById('page-title').textContent = titulos[viewId] || 'Sistema ITQ';
 
             if (viewId === 'dashboard') renderizarDashboard();
             if (viewId === 'alunos') renderizarTabelaAlunos();
-            if (viewId === 'avaliacoes_ead') renderizarAvaliacoesEAD();
             if (viewId === 'diario') atualizarSelectDisciplinasDiario();
             if (viewId === 'boletim') popularSelectAlunos('boletim-select-aluno', renderizarBoletim);
             if (viewId === 'carteirinha') popularSelectAlunos('carteirinha-select-aluno', renderizarCarteirinha);
             if (viewId === 'historico') popularSelectAlunos('historico-select-aluno', renderizarHistorico);
             if (viewId === 'relacao') renderizarRelacaoAlunos();
-            if (viewId === 'financeiro') renderizarFinanceiro();
+            if (viewId === 'financeiro') {
+                document.getElementById('financeiro-valor-padrao').value = (parseFloat(db.valorMensalidadePadrao) || 80).toFixed(2);
+                popularSelectAlunos('financeiro-select-aluno', renderizarFinanceiro);
+            }
             if (viewId === 'docentes') renderizarDocentesEGrade();
-        }
-
-        function abrirModalAvaliacaoEAD() {
-            document.getElementById('form-avaliacao-ead').reset();
-            document.getElementById('ead-id').value = '';
-            document.getElementById('modal-ead-titulo').textContent = 'Cadastrar Avaliação EAD (Google Forms)';
-            document.getElementById('modal-avaliacao-ead').classList.remove('hidden');
-        }
-
-        function fecharModalAvaliacaoEAD() {
-            document.getElementById('modal-avaliacao-ead').classList.add('hidden');
-        }
-
-        function editarAvaliacaoEAD(id) {
-            const item = (db.avaliacoesEAD || []).find(x => x.id === id);
-            if (!item) return;
-            document.getElementById('ead-id').value = item.id;
-            document.getElementById('ead-titulo').value = item.titulo || '';
-            document.getElementById('ead-turma').value = item.turma || '1º Ano - EAD';
-            document.getElementById('ead-prazo').value = item.prazo || '';
-            document.getElementById('ead-disciplina').value = item.disciplina || '';
-            document.getElementById('ead-url').value = item.url || '';
-            document.getElementById('ead-orientacoes').value = item.orientacoes || '';
-            document.getElementById('modal-ead-titulo').textContent = 'Editar Avaliação EAD (Google Forms)';
-            document.getElementById('modal-avaliacao-ead').classList.remove('hidden');
-        }
-
-        async function excluirAvaliacaoEAD(id) {
-            if (!confirm('Deseja excluir esta avaliação EAD?')) return;
-            db.avaliacoesEAD = (db.avaliacoesEAD || []).filter(x => x.id !== id);
-            await salvarNaNuvem();
-            renderizarAvaliacoesEAD();
-        }
-
-        document.getElementById('form-avaliacao-ead').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const id = document.getElementById('ead-id').value;
-            const dados = {
-                id: id || `ead_${Date.now()}`,
-                titulo: document.getElementById('ead-titulo').value.trim(),
-                turma: document.getElementById('ead-turma').value,
-                prazo: document.getElementById('ead-prazo').value,
-                disciplina: document.getElementById('ead-disciplina').value.trim().toUpperCase(),
-                url: document.getElementById('ead-url').value.trim(),
-                orientacoes: document.getElementById('ead-orientacoes').value.trim(),
-                anoLetivo: db.anoAtual
-            };
-            if (!Array.isArray(db.avaliacoesEAD)) db.avaliacoesEAD = [];
-            const idx = db.avaliacoesEAD.findIndex(x => x.id === id);
-            if (idx !== -1) db.avaliacoesEAD[idx] = dados;
-            else db.avaliacoesEAD.unshift(dados);
-
-            await salvarNaNuvem();
-            fecharModalAvaliacaoEAD();
-            renderizarAvaliacoesEAD();
-        });
-
-        function renderizarAvaliacoesEAD() {
-            const isGestor = ['diretor', 'secretario', 'coordenador', 'admin_ti', 'professor'].includes(usuarioLogado.role);
-            const btnNovo = document.getElementById('btn-nova-avaliacao-ead');
-            const filtroTurmaEl = document.getElementById('filtro-turma-ead');
-            btnNovo.classList.toggle('hidden', !isGestor);
-
-            let lista = (db.avaliacoesEAD || []).filter(item => String(item.anoLetivo || '2026') === String(db.anoAtual));
-
-            if (usuarioLogado.role === 'aluno') {
-                const aluno = db.alunos.find(a => a.id === usuarioLogado.id);
-                if (aluno && aluno.turma) {
-                    lista = lista.filter(item => item.turma === aluno.turma);
-                    filtroTurmaEl.value = aluno.turma;
-                    filtroTurmaEl.disabled = true;
-                }
-            } else {
-                filtroTurmaEl.disabled = false;
-                if (filtroTurmaEl.value !== 'todas') {
-                    lista = lista.filter(item => item.turma === filtroTurmaEl.value);
-                }
+            if (viewId === 'ti') {
+                popularUsuariosResetTI();
+                renderizarPainelTI();
             }
-
-            const busca = (document.getElementById('busca-avaliacao-ead').value || '').toLowerCase();
-            if (busca) {
-                lista = lista.filter(item =>
-                    String(item.titulo || '').toLowerCase().includes(busca) ||
-                    String(item.disciplina || '').toLowerCase().includes(busca)
-                );
-            }
-
-            const grid = document.getElementById('grid-avaliacoes-ead');
-            if (lista.length === 0) {
-                grid.innerHTML = `
-                    <div class="col-span-full bg-white p-8 rounded-2xl border border-dashed border-slate-300 text-center">
-                        <p class="text-sm font-bold text-slate-600">Nenhuma avaliação EAD (Google Forms) disponível para esta seleção.</p>
-                        <p class="text-xs text-slate-400 mt-1">Cadastre um formulário em "Novo Google Forms EAD" para enviar aos alunos EAD.</p>
-                    </div>
-                `;
-                return;
-            }
-
-            grid.innerHTML = lista.map(item => `
-                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between gap-4">
-                    <div class="space-y-2">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="px-2.5 py-0.5 bg-indigo-100 text-indigo-900 text-[10px] font-extrabold rounded-md uppercase">${item.turma}</span>
-                            <span class="text-[11px] font-semibold text-slate-500">${item.prazo ? `Prazo: ${item.prazo}` : 'Sem prazo fixo'}</span>
-                        </div>
-                        <p class="text-[11px] font-bold text-blue-800 uppercase">${item.disciplina}</p>
-                        <h4 class="text-sm font-extrabold text-slate-900 leading-snug">${item.titulo}</h4>
-                        ${item.orientacoes ? `<p class="text-xs text-slate-600">${item.orientacoes}</p>` : ''}
-                    </div>
-
-                    <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
-                        <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="flex-1 py-2 px-3 bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition-colors">
-                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Abrir Google Forms
-                        </a>
-                        ${isGestor ? `
-                            <button type="button" onclick="editarAvaliacaoEAD('${item.id}')" class="p-2 text-blue-700 hover:bg-blue-50 rounded-lg" title="Editar"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
-                            <button type="button" onclick="excluirAvaliacaoEAD('${item.id}')" class="p-2 text-rose-700 hover:bg-rose-50 rounded-lg" title="Excluir"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-                        ` : ''}
-                    </div>
-                </div>
-            `).join('');
-
-            lucide.createIcons();
         }
 
         function atualizarInterfaceGeral() {
@@ -1858,6 +2191,9 @@
             salvarDadosLocais();
             renderizarDashboard();
             if (tipoCardAtivo) abrirListaCardDashboard(tipoCardAtivo);
+            if (!document.getElementById('view-financeiro').classList.contains('hidden')) {
+                popularSelectAlunos('financeiro-select-aluno', renderizarFinanceiro);
+            }
         }
 
         function adicionarNovoAnoLetivo() {
@@ -1883,7 +2219,8 @@
                 const fin = (db.financeiro && db.financeiro[`${db.anoAtual}_${al.id}`]) || {};
                 let temPendencia = false;
                 for (let m = 0; m <= mesAtualIdx; m++) {
-                    if (!fin[MESES_KEYS[m]]) {
+                    const reg = obterRegistroMesFinanceiro(fin, MESES_KEYS[m]);
+                    if (!reg.pago) {
                         temPendencia = true;
                         break;
                     }
@@ -1974,8 +2311,8 @@
                 thead.innerHTML = `
                     <tr>
                         <th class="py-3 px-4">Nome do Docente</th>
-                        <th class="py-3 px-4">E-mail</th>
-                        <th class="py-3 px-4">Telefone</th>
+                        <th class="py-3 px-4">Modalidade</th>
+                        <th class="py-3 px-4">E-mail / Telefone</th>
                         <th class="py-3 px-4 text-center">Disciplinas em ${db.anoAtual}</th>
                     </tr>
                 `;
@@ -1985,8 +2322,8 @@
                         return `
                             <tr class="hover:bg-slate-50">
                                 <td class="py-3 px-4 font-bold text-slate-900">${p.nome}</td>
-                                <td class="py-3 px-4 text-slate-600">${p.email}</td>
-                                <td class="py-3 px-4 text-slate-600">${p.telefone || '-'}</td>
+                                <td class="py-3 px-4 text-slate-700 font-semibold">${p.modalidade || 'Presencial e EAD'}</td>
+                                <td class="py-3 px-4 text-slate-600">${p.email} ${p.telefone ? '• ' + p.telefone : ''}</td>
                                 <td class="py-3 px-4 text-center font-extrabold text-blue-900">${qtdDisc}</td>
                             </tr>
                         `;
@@ -2054,6 +2391,7 @@
             document.getElementById('card-stat-adimplentes').classList.toggle('hidden', isProf);
             document.getElementById('card-stat-inadimplentes').classList.toggle('hidden', isProf);
             document.getElementById('card-stat-desistentes').classList.toggle('hidden', isProf);
+
             document.getElementById('painel-admin-turmas').classList.toggle('hidden', !isAdmin);
             document.getElementById('painel-professor-disciplinas').classList.toggle('hidden', !isProf);
             document.getElementById('painel-aluno-resumo').classList.toggle('hidden', !isAluno);
@@ -2101,6 +2439,12 @@
             lucide.createIcons();
         }
 
+        function imprimirResumoAulas() {
+            document.body.classList.add('printing-resumo');
+            window.print();
+            document.body.classList.remove('printing-resumo');
+        }
+
         function renderizarResumosAula() {
             const lista = document.getElementById('lista-resumo-aulas');
             const resumos = db.resumosAula || [];
@@ -2118,7 +2462,7 @@
                         </div>
                         <p class="text-xs text-slate-700 whitespace-pre-line">${r.conteudo || ''}</p>
                     </div>
-                    <div class="flex items-center gap-1 shrink-0">
+                    <div class="flex items-center gap-1 shrink-0 no-print">
                         <button type="button" onclick="editarResumoAula('${r.id}')" class="p-1.5 text-blue-700 hover:bg-blue-100 rounded-lg" title="Editar resumo"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
                         <button type="button" onclick="excluirResumoAula('${r.id}')" class="p-1.5 text-rose-700 hover:bg-rose-100 rounded-lg" title="Excluir resumo"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                     </div>
@@ -2178,10 +2522,50 @@
             renderizarResumosAula();
         });
 
+        let filtroAnoProfessorSelecionado = '1';
+
+        function obterAnoDisciplinaProfessor(d) {
+            if (d.anoCurso) return String(d.anoCurso).replace(/[^123]/g, '') || '1';
+            if (d.turma && d.turma.startsWith('2')) return '2';
+            if (d.turma && d.turma.startsWith('3')) return '3';
+            return '1';
+        }
+
+        function selecionarAnoProfessor(ano) {
+            filtroAnoProfessorSelecionado = String(ano);
+            renderizarPainelProfessor();
+            if (window.lucide) lucide.createIcons();
+        }
+
         function renderizarPainelProfessor() {
             const minhasDisciplinas = db.disciplinas.filter(d => d.professorId === usuarioLogado.id && String(d.anoLetivo || '2026') === String(db.anoAtual));
             const container = document.getElementById('lista-disciplinas-professor');
             document.getElementById('prof-total-disc-badge').textContent = `${minhasDisciplinas.length} disciplina(s)`;
+
+            const qtd1 = minhasDisciplinas.filter(d => obterAnoDisciplinaProfessor(d) === '1').length;
+            const qtd2 = minhasDisciplinas.filter(d => obterAnoDisciplinaProfessor(d) === '2').length;
+            const qtd3 = minhasDisciplinas.filter(d => obterAnoDisciplinaProfessor(d) === '3').length;
+
+            const elC1 = document.getElementById('prof-count-ano-1');
+            const elC2 = document.getElementById('prof-count-ano-2');
+            const elC3 = document.getElementById('prof-count-ano-3');
+            const elCT = document.getElementById('prof-count-ano-todos');
+            if (elC1) elC1.textContent = qtd1;
+            if (elC2) elC2.textContent = qtd2;
+            if (elC3) elC3.textContent = qtd3;
+            if (elCT) elCT.textContent = minhasDisciplinas.length;
+
+            document.querySelectorAll('.prof-ano-btn').forEach(btn => {
+                const isAtivo = btn.dataset.profAno === filtroAnoProfessorSelecionado;
+                const badge = btn.querySelector('span:last-child');
+                if (isAtivo) {
+                    btn.className = 'prof-ano-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-blue-800 text-white shadow-sm transition-all cursor-pointer flex items-center gap-1.5';
+                    if (badge) badge.className = 'px-2 py-0.5 rounded-full text-[10px] bg-white/20 text-white';
+                } else {
+                    btn.className = 'prof-ano-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition-all cursor-pointer flex items-center gap-1.5';
+                    if (badge) badge.className = 'px-2 py-0.5 rounded-full text-[10px] bg-slate-200 text-slate-700';
+                }
+            });
 
             if (minhasDisciplinas.length === 0) {
                 container.innerHTML = `
@@ -2193,14 +2577,29 @@
                 return;
             }
 
-            container.innerHTML = minhasDisciplinas.map(d => {
+            const disciplinasFiltradas = filtroAnoProfessorSelecionado === 'todos'
+                ? minhasDisciplinas
+                : minhasDisciplinas.filter(d => obterAnoDisciplinaProfessor(d) === filtroAnoProfessorSelecionado);
+
+            if (disciplinasFiltradas.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full p-8 text-center bg-slate-50 rounded-xl border border-dashed border-slate-300">
+                        <p class="text-sm font-bold text-slate-600">Nenhuma disciplina atribuída ao seu perfil no ${filtroAnoProfessorSelecionado}º Ano (${db.anoAtual}).</p>
+                        <p class="text-xs text-slate-400 mt-1">Selecione outro ano nos botões acima (1º, 2º ou 3º Ano) para visualizar suas turmas.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = disciplinasFiltradas.map(d => {
+                const anoLabel = obterAnoDisciplinaProfessor(d);
                 const modalidade = d.turma.includes('EAD') ? 'EAD (Ensino a Distância)' : 'Presencial';
                 const qtdAlunos = db.alunos.filter(a => a.turma === d.turma && a.situacao === 'Ativo' && String(a.anoLetivo || '2026') === String(db.anoAtual)).length;
                 return `
                     <div class="p-5 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-white hover:border-blue-400 hover:shadow-md transition-all flex flex-col justify-between gap-4">
                         <div class="space-y-2">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="px-2.5 py-0.5 bg-blue-100 text-blue-900 text-[10px] font-extrabold rounded-md uppercase">${d.anoCurso || 1}º Ano</span>
+                                <span class="px-2.5 py-0.5 bg-blue-100 text-blue-900 text-[10px] font-extrabold rounded-md uppercase">${anoLabel}º Ano</span>
                                 <span class="text-[11px] font-bold text-slate-500">Ano: ${d.anoLetivo || db.anoAtual}</span>
                             </div>
                             <h4 class="text-sm font-extrabold text-slate-900 break-words leading-snug">${d.nome}</h4>
@@ -2229,13 +2628,11 @@
         function renderizarPainelAluno() {
             const aluno = db.alunos.find(a => a.id === usuarioLogado.id);
             if (!aluno) return;
-
             document.getElementById('aluno-dash-nome').textContent = aluno.nome;
-            document.getElementById('aluno-dash-info').textContent = `Matrícula: ${aluno.matricula} • Turma: ${aluno.turma} • Ano Letivo: ${aluno.anoLetivo || db.anoAtual}`;
+            document.getElementById('aluno-dash-info').textContent = `Matrícula: ${aluno.matricula} • Turma: ${aluno.turma} • Validade: ${obterValidadeCarteira(aluno)}`;
 
             const disciplinasTurma = db.disciplinas.filter(d => d.turma === aluno.turma && String(d.anoLetivo || '2026') === String(aluno.anoLetivo || db.anoAtual));
             const tbody = document.getElementById('tabela-aluno-boletim-dash');
-
             if (disciplinasTurma.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-400">Nenhuma disciplina registrada para a sua turma.</td></tr>`;
                 return;
@@ -2277,26 +2674,32 @@
 
             let notasValidas = [auto, som, conc].filter(v => !isNaN(v));
             let media = notasValidas.length > 0 ? (notasValidas.reduce((a, b) => a + b, 0) / notasValidas.length) : null;
-
             if (media !== null && media < 7 && !isNaN(rec)) {
                 media = (media + rec) / 2;
             }
 
             let totalAulas = 0;
             let presencas = 0;
+            let faltas = 0;
+            let justificadas = 0;
             Object.entries(db.frequencias).forEach(([k, val]) => {
                 if (k.startsWith(`${discId}_`) && k.endsWith(`_${alunoId}`)) {
                     totalAulas++;
-                    if (val === 'P' || val === 'J') presencas++;
+                    if (val === 'P') {
+                        presencas++;
+                    } else if (val === 'FJ' || val === 'J') {
+                        presencas++;
+                        justificadas++;
+                    } else if (val === 'F') {
+                        faltas++;
+                    }
                 }
             });
-
             const freqPerc = totalAulas > 0 ? Math.round((presencas / totalAulas) * 100) : 100;
             const freqTexto = totalAulas > 0 ? `${freqPerc}%` : 'F/S';
 
             let status = 'A cursar';
             let badgeClass = 'bg-slate-100 text-slate-700';
-
             if (media !== null) {
                 if (media >= 7 && freqPerc >= 75) {
                     status = 'Aprovado';
@@ -2314,6 +2717,9 @@
                 rec: isNaN(rec) ? '-' : rec.toFixed(1),
                 mediaFinal: media === null ? '-' : media.toFixed(2),
                 freqTexto,
+                totalAulas,
+                faltas,
+                justificadas,
                 freqSuficiente: freqPerc >= 75,
                 status,
                 badgeClass
@@ -2323,7 +2729,6 @@
         function renderizarTabelaAlunos() {
             const busca = document.getElementById('busca-aluno').value.toLowerCase();
             const filtroTurma = document.getElementById('filtro-turma-aluno').value;
-
             const filtrados = db.alunos.filter(a => {
                 const matchAno = String(a.anoLetivo || '2026') === String(db.anoAtual);
                 const matchTurma = filtroTurma === 'todas' || a.turma === filtroTurma;
@@ -2344,7 +2749,7 @@
                 return `
                     <tr class="hover:bg-slate-50">
                         <td class="py-3 px-4 font-mono font-bold text-blue-900">${a.matricula || '-'}</td>
-                        <td class="py-3 px-4 font-bold text-slate-900">${a.nome || '-'}</td>
+                        <td class="py-3 px-4 font-bold text-slate-900">${a.nome || '-'} <span class="block text-[10px] font-mono font-normal text-slate-400">CPF: ${mascararCPF(a.cpf)}</span></td>
                         <td class="py-3 px-4 text-slate-600">${turmaExibir}</td>
                         <td class="py-3 px-4 text-slate-600">${a.telefone || a.email || '-'}</td>
                         <td class="py-3 px-4 text-center">
@@ -2366,6 +2771,7 @@
             document.getElementById('modal-aluno-titulo').textContent = 'Matricular Novo Estudante';
             const seq = String(db.alunos.length + 1).padStart(4, '0');
             document.getElementById('aluno-matricula').value = `${db.anoAtual}${seq}`;
+            document.getElementById('aluno-validade').value = `31/12/${db.anoAtual}`;
             document.getElementById('modal-aluno').classList.remove('hidden');
         }
 
@@ -2377,6 +2783,7 @@
             e.preventDefault();
             const id = document.getElementById('aluno-id').value;
             const matricula = document.getElementById('aluno-matricula').value.trim();
+            const validadeDigitada = document.getElementById('aluno-validade').value.trim() || `31/12/${db.anoAtual}`;
             const dados = {
                 id: id || `alu_${Date.now()}`,
                 matricula: matricula,
@@ -2384,6 +2791,7 @@
                 cpf: document.getElementById('aluno-cpf').value.trim(),
                 turma: document.getElementById('aluno-turma').value,
                 situacao: document.getElementById('aluno-situacao').value,
+                validade: validadeDigitada,
                 telefone: document.getElementById('aluno-telefone').value.trim(),
                 email: document.getElementById('aluno-email').value.trim(),
                 anoLetivo: db.anoAtual
@@ -2413,6 +2821,7 @@
             document.getElementById('aluno-cpf').value = a.cpf || '';
             document.getElementById('aluno-turma').value = a.turma || '1º Ano - Presencial';
             document.getElementById('aluno-situacao').value = a.situacao || 'Ativo';
+            document.getElementById('aluno-validade').value = obterValidadeCarteira(a);
             document.getElementById('aluno-telefone').value = a.telefone || '';
             document.getElementById('aluno-email').value = a.email || '';
             document.getElementById('modal-aluno-titulo').textContent = 'Editar Registro do Estudante';
@@ -2431,15 +2840,12 @@
             const turma = document.getElementById('diario-turma').value;
             const selDisc = document.getElementById('diario-disciplina');
             let discs = db.disciplinas.filter(d => d.turma === turma && String(d.anoLetivo || '2026') === String(db.anoAtual));
-
             if (usuarioLogado.role === 'professor') {
                 discs = discs.filter(d => d.professorId === usuarioLogado.id);
             }
-
             selDisc.innerHTML = discs.length > 0
                 ? discs.map(d => `<option value="${d.id}">${d.anoCurso || 1}º Ano - ${d.nome}</option>`).join('')
                 : `<option value="">Nenhuma disciplina disponível nesta turma</option>`;
-
             renderizarDiario();
         }
 
@@ -2448,38 +2854,59 @@
             const discId = document.getElementById('diario-disciplina').value;
             const data = document.getElementById('diario-data').value;
             const tbody = document.getElementById('tabela-diario-body');
+            const btnTodosPresentes = document.getElementById('btn-marcar-todos-presentes');
 
             const disc = db.disciplinas.find(d => d.id === discId);
             const prof = disc ? db.professores.find(p => p.id === disc.professorId) : null;
-
             document.getElementById('diario-disc-titulo').textContent = disc ? `${disc.anoCurso || 1}º Ano - ${disc.nome}` : 'Selecione uma disciplina';
             document.getElementById('diario-disc-prof').textContent = `Docente: ${prof ? prof.nome : 'Não atribuído'}`;
             document.getElementById('diario-disc-ch').textContent = disc ? `Carga Horária: ${disc.ch}h` : '';
 
             if (!discId) {
+                if (btnTodosPresentes) btnTodosPresentes.classList.add('hidden');
                 tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400">Selecione uma turma e disciplina para lançar frequência e notas.</td></tr>`;
                 return;
             }
 
             const alunosTurma = db.alunos.filter(a => a.turma === turma && a.situacao === 'Ativo' && String(a.anoLetivo || '2026') === String(db.anoAtual));
+            if (btnTodosPresentes) btnTodosPresentes.classList.toggle('hidden', alunosTurma.length === 0);
+
+            if (alunosTurma.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400">Nenhum aluno ativo matriculado nesta turma.</td></tr>`;
+                return;
+            }
 
             tbody.innerHTML = alunosTurma.map(a => {
-                const freqVal = db.frequencias[`${discId}_${data}_${a.id}`] || '';
+                const rawVal = db.frequencias[`${discId}_${data}_${a.id}`] || '';
+                const freqVal = rawVal === 'J' ? 'FJ' : rawVal;
                 const n = db.notas[`${a.id}_${discId}`] || {};
                 const stats = calcularDesempenhoAluno(a.id, discId);
+
+                const btnPClass = freqVal === 'P'
+                    ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm'
+                    : 'bg-white text-slate-600 border-slate-300 hover:bg-emerald-50 hover:text-emerald-700';
+                const btnFClass = freqVal === 'F'
+                    ? 'bg-rose-600 text-white border-rose-700 shadow-sm'
+                    : 'bg-white text-slate-600 border-slate-300 hover:bg-rose-50 hover:text-rose-700';
+                const btnFJClass = freqVal === 'FJ'
+                    ? 'bg-amber-500 text-white border-amber-600 shadow-sm'
+                    : 'bg-white text-slate-600 border-slate-300 hover:bg-amber-50 hover:text-amber-700';
+
+                const resumoFaltas = stats.totalAulas > 0
+                    ? `<span class="block text-[9.5px] font-normal text-slate-500">${stats.faltas}F • ${stats.justificadas}FJ</span>`
+                    : '';
 
                 return `
                     <tr class="hover:bg-slate-50">
                         <td class="py-2.5 px-4 font-bold text-slate-900">${a.nome} <span class="block text-[10px] font-mono text-slate-400">${a.matricula}</span></td>
                         <td class="py-2.5 px-3 text-center">
-                            <select onchange="registrarFrequencia('${discId}', '${data}', '${a.id}', this.value)" class="px-2 py-1 rounded-lg border border-slate-300 text-xs font-bold ${freqVal === 'P' ? 'bg-emerald-50 text-emerald-800' : freqVal === 'F' ? 'bg-rose-50 text-rose-800' : 'bg-white'}">
-                                <option value="">--</option>
-                                <option value="P" ${freqVal === 'P' ? 'selected' : ''}>P (Presente)</option>
-                                <option value="F" ${freqVal === 'F' ? 'selected' : ''}>F (Falta)</option>
-                                <option value="J" ${freqVal === 'J' ? 'selected' : ''}>J (Justificada)</option>
-                            </select>
+                            <div class="inline-flex items-center gap-1" role="group" aria-label="Chamada">
+                                <button type="button" onclick="alternarFrequencia('${discId}', '${data}', '${a.id}', 'P')" title="Presença" class="px-2 py-1 rounded-lg border text-[11px] font-extrabold transition-colors cursor-pointer ${btnPClass}">Presença</button>
+                                <button type="button" onclick="alternarFrequencia('${discId}', '${data}', '${a.id}', 'F')" title="Falta" class="px-2 py-1 rounded-lg border text-[11px] font-extrabold transition-colors cursor-pointer ${btnFClass}">Falta</button>
+                                <button type="button" onclick="alternarFrequencia('${discId}', '${data}', '${a.id}', 'FJ')" title="Falta Justificada (não conta como falta)" class="px-2 py-1 rounded-lg border text-[11px] font-extrabold transition-colors cursor-pointer ${btnFJClass}">Falta Justificada</button>
+                            </div>
                         </td>
-                        <td class="py-2.5 px-3 text-center font-bold">${stats.freqTexto}</td>
+                        <td class="py-2.5 px-3 text-center font-bold">${stats.freqTexto}${resumoFaltas}</td>
                         <td class="py-2.5 px-2 text-center"><input type="number" step="0.1" min="0" max="10" value="${n.auto ?? ''}" onchange="salvarNota('${a.id}', '${discId}', 'auto', this.value)" class="w-16 px-2 py-1 border border-slate-300 rounded text-center text-xs font-bold"></td>
                         <td class="py-2.5 px-2 text-center"><input type="number" step="0.1" min="0" max="10" value="${n.som ?? ''}" onchange="salvarNota('${a.id}', '${discId}', 'som', this.value)" class="w-16 px-2 py-1 border border-slate-300 rounded text-center text-xs font-bold"></td>
                         <td class="py-2.5 px-2 text-center"><input type="number" step="0.1" min="0" max="10" value="${n.conc ?? ''}" onchange="salvarNota('${a.id}', '${discId}', 'conc', this.value)" class="w-16 px-2 py-1 border border-slate-300 rounded text-center text-xs font-bold"></td>
@@ -2489,12 +2916,31 @@
                     </tr>
                 `;
             }).join('');
+            lucide.createIcons();
         }
 
-        async function registrarFrequencia(discId, data, alunoId, valor) {
+        async function alternarFrequencia(discId, data, alunoId, valor) {
             const chave = `${discId}_${data}_${alunoId}`;
-            if (valor) db.frequencias[chave] = valor;
-            else delete db.frequencias[chave];
+            const atual = db.frequencias[chave] === 'J' ? 'FJ' : db.frequencias[chave];
+            if (atual === valor) {
+                delete db.frequencias[chave];
+            } else {
+                db.frequencias[chave] = valor;
+            }
+            await salvarNaNuvem();
+            renderizarDiario();
+        }
+
+        async function marcarTodosPresentes() {
+            const turma = document.getElementById('diario-turma').value;
+            const discId = document.getElementById('diario-disciplina').value;
+            const data = document.getElementById('diario-data').value;
+            if (!discId || !data) return;
+
+            const alunosTurma = db.alunos.filter(a => a.turma === turma && a.situacao === 'Ativo' && String(a.anoLetivo || '2026') === String(db.anoAtual));
+            alunosTurma.forEach(a => {
+                db.frequencias[`${discId}_${data}_${a.id}`] = 'P';
+            });
             await salvarNaNuvem();
             renderizarDiario();
         }
@@ -2510,7 +2956,6 @@
         function popularSelectAlunos(selectId, callback) {
             const sel = document.getElementById(selectId);
             const isAluno = usuarioLogado.role === 'aluno';
-
             if (isAluno) {
                 const al = db.alunos.find(a => a.id === usuarioLogado.id);
                 sel.innerHTML = al ? `<option value="${al.id}">${al.nome} (${al.matricula})</option>` : '';
@@ -2518,46 +2963,59 @@
                 if (selectId === 'carteirinha-select-aluno') document.getElementById('carteirinha-filtro-admin').classList.add('hidden');
             } else {
                 const alunosAno = db.alunos.filter(a => String(a.anoLetivo || '2026') === String(db.anoAtual));
-                sel.innerHTML = alunosAno.map(a => `<option value="${a.id}">${a.nome} - ${a.matricula} (${a.turma})</option>`).join('');
+                sel.innerHTML = alunosAno.length > 0
+                    ? alunosAno.map(a => `<option value="${a.id}">${a.nome} - ${a.matricula} (${a.turma})</option>`).join('')
+                    : `<option value="">Nenhum aluno cadastrado em ${db.anoAtual}</option>`;
             }
             callback();
+        }
+
+        function imprimirBoletim() {
+            document.body.classList.add('printing-boletim');
+            window.print();
+            document.body.classList.remove('printing-boletim');
         }
 
         function renderizarBoletim() {
             const alunoId = document.getElementById('boletim-select-aluno').value;
             const aluno = db.alunos.find(a => a.id === alunoId);
-            if (!aluno) return;
-
+            const tbody = document.getElementById('tabela-boletim-body');
+            if (!aluno) {
+                document.getElementById('boletim-aluno-nome').textContent = 'Nenhum estudante selecionado';
+                document.getElementById('boletim-aluno-detalhes').textContent = 'Matrícula: -- • Turma: --';
+                tbody.innerHTML = `<tr><td colspan="9" class="py-6 text-center text-slate-400">Selecione um estudante para exibir o boletim.</td></tr>`;
+                return;
+            }
             document.getElementById('boletim-aluno-nome').textContent = aluno.nome;
             document.getElementById('boletim-aluno-detalhes').textContent = `Matrícula: ${aluno.matricula} • Turma: ${aluno.turma} • Situação: ${aluno.situacao}`;
+            document.getElementById('boletim-ano-badge').textContent = `Ano Letivo: ${aluno.anoLetivo || db.anoAtual}`;
 
             const disciplinas = db.disciplinas.filter(d => d.turma === aluno.turma && String(d.anoLetivo || '2026') === String(aluno.anoLetivo || db.anoAtual));
-            const tbody = document.getElementById('tabela-boletim-body');
-
-            tbody.innerHTML = disciplinas.map(d => {
-                const prof = db.professores.find(p => p.id === d.professorId);
-                const nomeProf = prof ? prof.nome : 'Docente não atribuído';
-                const s = calcularDesempenhoAluno(aluno.id, d.id);
-
-                return `
-                    <tr class="hover:bg-slate-50">
-                        <td class="py-3 px-4">
-                            <div class="font-extrabold text-slate-900 break-words">${d.nome}</div>
-                            <div class="text-[11px] text-slate-500 mt-0.5 break-words">
-                                <span class="font-bold text-slate-700">${d.anoCurso || 1}º Ano</span> • Professor(a): <strong class="text-blue-900">${nomeProf}</strong>
-                            </div>
-                        </td>
-                        <td class="py-3 px-3 text-center">${d.ch}h</td>
-                        <td class="py-3 px-3 text-center font-semibold">${s.freqTexto}</td>
-                        <td class="py-3 px-3 text-center">${s.auto}</td>
-                        <td class="py-3 px-3 text-center">${s.som}</td>
-                        <td class="py-3 px-3 text-center">${s.conc}</td>
-                        <td class="py-3 px-3 text-center">${s.rec}</td>
-                        <td class="py-3 px-3 text-center font-extrabold text-slate-900">${s.mediaFinal}</td>
-                        <td class="py-3 px-4 text-center"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${s.badgeClass}">${s.status}</span></td>
-                    </tr>
-                `;
-            }).join('');
+            tbody.innerHTML = disciplinas.length > 0
+                ? disciplinas.map(d => {
+                    const prof = db.professores.find(p => p.id === d.professorId);
+                    const nomeProf = prof ? prof.nome : 'Docente não atribuído';
+                    const s = calcularDesempenhoAluno(aluno.id, d.id);
+                    return `
+                        <tr class="hover:bg-slate-50">
+                            <td class="border border-slate-300 py-2.5 px-3">
+                                <div class="font-extrabold text-slate-900 break-words">${d.nome}</div>
+                                <div class="text-[11px] text-slate-500 mt-0.5 break-words">
+                                    <span class="font-bold text-slate-700">${d.anoCurso || 1}º Ano</span> • Professor(a): <strong class="text-blue-900">${nomeProf}</strong>
+                                </div>
+                            </td>
+                            <td class="border border-slate-300 py-2.5 px-2 text-center">${d.ch}h</td>
+                            <td class="border border-slate-300 py-2.5 px-2 text-center font-semibold">${s.freqTexto}</td>
+                            <td class="border border-slate-300 py-2.5 px-2 text-center">${s.auto}</td>
+                            <td class="border border-slate-300 py-2.5 px-2 text-center">${s.som}</td>
+                            <td class="border border-slate-300 py-2.5 px-2 text-center">${s.conc}</td>
+                            <td class="border border-slate-300 py-2.5 px-2 text-center">${s.rec}</td>
+                            <td class="border border-slate-300 py-2.5 px-2 text-center font-extrabold text-slate-900">${s.mediaFinal}</td>
+                            <td class="border border-slate-300 py-2.5 px-3 text-center"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${s.badgeClass}">${s.status}</span></td>
+                        </tr>
+                    `;
+                }).join('')
+                : `<tr><td colspan="9" class="py-6 text-center text-slate-400">Nenhuma disciplina registrada para a turma deste estudante.</td></tr>`;
         }
 
         function gerarUrlValidacaoAluno(matricula) {
@@ -2569,11 +3027,13 @@
             const alunoId = document.getElementById('carteirinha-select-aluno').value;
             const aluno = db.alunos.find(a => a.id === alunoId);
             if (!aluno) return;
-
+            const validadeTexto = obterValidadeCarteira(aluno);
             document.getElementById('card-nome').textContent = aluno.nome;
             document.getElementById('card-matricula').textContent = aluno.matricula;
-            document.getElementById('card-cpf').textContent = aluno.cpf || '-';
+            document.getElementById('card-cpf').textContent = mascararCPF(aluno.cpf);
             document.getElementById('card-curso').textContent = `Teologia - ${aluno.turma}`;
+            document.getElementById('card-validade').textContent = validadeTexto;
+            document.getElementById('card-verso-validade').textContent = validadeTexto;
             document.getElementById('card-ano').textContent = aluno.anoLetivo || db.anoAtual;
 
             const urlValidacao = gerarUrlValidacaoAluno(aluno.matricula);
@@ -2600,7 +3060,7 @@
             const cfg = (db.configHistorico && db.configHistorico[alunoId]) || db.configHistorico || {};
 
             document.getElementById('hist-nome').textContent = (cfg.nomeAluno || (aluno ? aluno.nome : 'CLAUNEIS NAZÁRIO DA SILVA')).toUpperCase();
-            document.getElementById('hist-cpf').textContent = cfg.cpf || (aluno ? aluno.cpf : '') || '-';
+            document.getElementById('hist-cpf').textContent = cfg.cpf || (aluno ? mascararCPF(aluno.cpf) : '') || '-';
             document.getElementById('hist-data-inicio').textContent = cfg.dataInicio || '16/02/2024';
             document.getElementById('hist-data-conclusao').textContent = cfg.dataConclusao || '20/12/2026';
             document.getElementById('hist-expedicao').textContent = cfg.expedicao || 'Maceió, 24 de Novembro de 2026';
@@ -2686,10 +3146,8 @@
         function renderizarRelacaoAlunos() {
             const filtro = document.getElementById('relacao-filtro-turma').value;
             const lista = db.alunos.filter(a => String(a.anoLetivo || '2026') === String(db.anoAtual) && (filtro === 'todas' || a.turma === filtro));
-
             document.getElementById('relacao-subtitulo').textContent = `Ano Letivo: ${db.anoAtual} • Filtro: ${filtro === 'todas' ? 'Todas as Turmas' : filtro}`;
             document.getElementById('relacao-total-badge').textContent = `${lista.length} estudante(s)`;
-
             document.getElementById('tabela-relacao-body').innerHTML = lista.map((a, idx) => `
                 <tr>
                     <td class="border border-slate-300 py-2 px-3 text-center">${idx + 1}</td>
@@ -2708,78 +3166,354 @@
             document.body.classList.remove('printing-relacao');
         }
 
-        function renderizarFinanceiro() {
-            const alunosAno = db.alunos.filter(a => String(a.anoLetivo || '2026') === String(db.anoAtual) && a.situacao === 'Ativo');
-            const tbody = document.getElementById('tabela-financeiro-body');
-
-            tbody.innerHTML = alunosAno.map(a => {
-                const fin = (db.financeiro && db.financeiro[`${db.anoAtual}_${a.id}`]) || {};
-                const colunasMeses = MESES_KEYS.map(m => {
-                    const pago = !!fin[m];
-                    return `
-                        <td class="py-2.5 px-2 text-center">
-                            <button onclick="alternarMensalidade('${a.id}', '${m}')" class="w-7 h-7 rounded-lg font-extrabold text-[10px] transition-colors ${pago ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-rose-50 text-rose-700 border border-rose-200'}">
-                                ${pago ? 'OK' : 'X'}
-                            </button>
-                        </td>
-                    `;
-                }).join('');
-
-                return `
-                    <tr class="hover:bg-slate-50">
-                        <td class="py-2.5 px-4 font-bold text-slate-900">${a.nome} <span class="block text-[10px] text-slate-400">${a.turma}</span></td>
-                        ${colunasMeses}
-                    </tr>
-                `;
-            }).join('');
+        function imprimirFinanceiro() {
+            document.body.classList.add('printing-financeiro');
+            window.print();
+            document.body.classList.remove('printing-financeiro');
         }
 
-        async function alternarMensalidade(alunoId, mes) {
-            const chave = `${db.anoAtual}_${alunoId}`;
-            if (!db.financeiro) db.financeiro = {};
-            if (!db.financeiro[chave]) db.financeiro[chave] = {};
-            db.financeiro[chave][mes] = !db.financeiro[chave][mes];
+        async function atualizarValorPadraoFinanceiro(novoValor) {
+            const v = parseFloat(novoValor);
+            if (isNaN(v) || v < 0) return;
+            db.valorMensalidadePadrao = v;
             await salvarNaNuvem();
             renderizarFinanceiro();
         }
 
-        function renderizarDocentesEGrade() {
-            const listaProf = document.getElementById('lista-professores');
-            listaProf.innerHTML = db.professores.map(p => `
-                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                        <p class="text-xs font-extrabold text-slate-900 break-words">${p.nome}</p>
-                        <p class="text-[11px] text-slate-500 break-words">${p.email} • ${p.telefone || 'Sem WhatsApp'}</p>
-                    </div>
-                    <div class="flex items-center gap-1 shrink-0">
-                        <button onclick="enviarCredenciaisWhatsApp('${p.id}')" title="Enviar Acesso via WhatsApp" class="p-1.5 bg-emerald-100 text-emerald-800 hover:bg-emerald-200 rounded-lg"><i data-lucide="send" class="w-3.5 h-3.5"></i></button>
-                        <button onclick="excluirProfessor('${p.id}')" title="Remover" class="p-1.5 bg-rose-100 text-rose-800 hover:bg-rose-200 rounded-lg"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-                    </div>
-                </div>
-            `).join('');
+        async function aplicarValorPadraoTodosMeses() {
+            const alunoId = document.getElementById('financeiro-select-aluno').value;
+            const aluno = db.alunos.find(a => a.id === alunoId);
+            if (!aluno) return;
+            const v = parseFloat(document.getElementById('financeiro-valor-padrao').value);
+            if (isNaN(v) || v < 0) return;
 
-            const listaDisc = document.getElementById('lista-disciplinas-grade');
-            const discsAno = db.disciplinas.filter(d => String(d.anoLetivo || '2026') === String(db.anoAtual));
-            listaDisc.innerHTML = discsAno.map(d => {
-                const prof = db.professores.find(p => p.id === d.professorId);
+            db.valorMensalidadePadrao = v;
+            const anoRef = aluno.anoLetivo || db.anoAtual;
+            const chave = `${anoRef}_${aluno.id}`;
+            if (!db.financeiro) db.financeiro = {};
+            if (!db.financeiro[chave]) db.financeiro[chave] = {};
+
+            MESES_KEYS.forEach(m => {
+                const atual = obterRegistroMesFinanceiro(db.financeiro[chave], m);
+                db.financeiro[chave][m] = {
+                    pago: atual.pago,
+                    valor: v,
+                    data: atual.data
+                };
+            });
+
+            await salvarNaNuvem();
+            renderizarFinanceiro();
+        }
+
+        function renderizarFinanceiro() {
+            const alunoId = document.getElementById('financeiro-select-aluno').value;
+            const aluno = db.alunos.find(a => a.id === alunoId);
+            const grid = document.getElementById('grid-financeiro-meses');
+
+            if (!aluno) {
+                document.getElementById('fin-aluno-nome').textContent = '--';
+                document.getElementById('fin-aluno-matricula').textContent = '--';
+                document.getElementById('fin-aluno-turma').textContent = '--';
+                document.getElementById('fin-ano-letivo').textContent = db.anoAtual;
+                document.getElementById('fin-resumo-meses').textContent = '0 / 12 meses';
+                document.getElementById('fin-total-pago').textContent = 'R$ 0,00';
+                document.getElementById('fin-total-pendente').textContent = 'R$ 0,00';
+                grid.innerHTML = `<p class="col-span-full py-6 text-center text-xs text-slate-400">Nenhum estudante selecionado.</p>`;
+                return;
+            }
+
+            const anoRef = aluno.anoLetivo || db.anoAtual;
+            document.getElementById('fin-aluno-nome').textContent = aluno.nome;
+            document.getElementById('fin-aluno-matricula').textContent = aluno.matricula;
+            document.getElementById('fin-aluno-turma').textContent = aluno.turma;
+            document.getElementById('fin-ano-letivo').textContent = anoRef;
+
+            const fin = (db.financeiro && db.financeiro[`${anoRef}_${aluno.id}`]) || {};
+            let totalPagos = 0;
+            let somaPago = 0;
+            let somaPendente = 0;
+
+            grid.innerHTML = MESES_CONFIG.map(mes => {
+                const reg = obterRegistroMesFinanceiro(fin, mes.key);
+                if (reg.pago) {
+                    totalPagos++;
+                    somaPago += reg.valor;
+                } else {
+                    somaPendente += reg.valor;
+                }
+
+                const cardBorder = reg.pago ? 'border-emerald-300 bg-emerald-50/50' : 'border-slate-300 bg-white';
+                const btnStatusClass = reg.pago
+                    ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                    : 'bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-300';
+
                 return `
-                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
-                        <div class="min-w-0">
-                            <span class="px-2 py-0.5 bg-blue-100 text-blue-900 text-[10px] font-bold rounded">${d.anoCurso || 1}º Ano • ${d.turma}</span>
-                            <p class="text-xs font-extrabold text-slate-900 mt-1 break-words">${d.nome} (${d.creditos || 2} créd. • ${d.ch}h)</p>
-                            <p class="text-[11px] text-slate-600 break-words">Prof(a): <strong>${prof ? prof.nome : 'Não atribuído'}</strong></p>
+                    <div class="p-2.5 rounded-xl border ${cardBorder} space-y-2">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-xs font-extrabold text-slate-900 uppercase">${mes.label}</span>
+                            <button type="button" onclick="alternarMensalidade('${aluno.id}', '${mes.key}')" class="px-2 py-0.5 rounded-md font-extrabold text-[10px] transition-colors cursor-pointer ${btnStatusClass}">
+                                ${reg.pago ? 'PAGO' : 'PEND.'}
+                            </button>
                         </div>
-                        <button onclick="excluirDisciplina('${d.id}')" class="p-1.5 text-rose-700 hover:bg-rose-100 rounded-lg shrink-0"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+
+                        <div class="space-y-1.5 no-print">
+                            <div>
+                                <label class="block text-[9px] font-bold text-slate-500 uppercase">Valor (R$)</label>
+                                <input type="number" step="0.01" min="0" value="${reg.valor.toFixed(2)}" onchange="atualizarDetalhesMensalidade('${aluno.id}', '${mes.key}', 'valor', this.value)" class="w-full px-2 py-1 bg-white border border-slate-300 rounded text-xs font-bold text-slate-800">
+                            </div>
+                            <div>
+                                <label class="block text-[9px] font-bold text-slate-500 uppercase">Data Pagamento</label>
+                                <input type="date" value="${reg.data}" onchange="atualizarDetalhesMensalidade('${aluno.id}', '${mes.key}', 'data', this.value)" class="w-full px-2 py-1 bg-white border border-slate-300 rounded text-[11px] font-semibold text-slate-700">
+                            </div>
+                        </div>
+
+                        <div class="print-only text-[10px] leading-snug text-slate-800 border-t border-slate-200 pt-1">
+                            <p>Valor: <strong>${formatarMoeda(reg.valor)}</strong></p>
+                            <p>Pgto: <strong>${reg.data ? formatarDataBR(reg.data) : (reg.pago ? 'Quitado' : '-')}</strong></p>
+                        </div>
                     </div>
                 `;
             }).join('');
 
+            document.getElementById('fin-resumo-meses').textContent = `${totalPagos} / 12 meses`;
+            document.getElementById('fin-total-pago').textContent = formatarMoeda(somaPago);
+            document.getElementById('fin-total-pendente').textContent = formatarMoeda(somaPendente);
+        }
+
+        async function alternarMensalidade(alunoId, mes) {
+            const aluno = db.alunos.find(a => a.id === alunoId);
+            const anoRef = (aluno && aluno.anoLetivo) || db.anoAtual;
+            const chave = `${anoRef}_${alunoId}`;
+            if (!db.financeiro) db.financeiro = {};
+            if (!db.financeiro[chave]) db.financeiro[chave] = {};
+
+            const atual = obterRegistroMesFinanceiro(db.financeiro[chave], mes);
+            const novoPago = !atual.pago;
+            const hojeISO = new Date().toISOString().slice(0, 10);
+
+            db.financeiro[chave][mes] = {
+                pago: novoPago,
+                valor: atual.valor,
+                data: novoPago ? (atual.data || hojeISO) : atual.data
+            };
+
+            await salvarNaNuvem();
+            renderizarFinanceiro();
+            renderizarDashboard();
+        }
+
+        async function atualizarDetalhesMensalidade(alunoId, mes, campo, valor) {
+            const aluno = db.alunos.find(a => a.id === alunoId);
+            const anoRef = (aluno && aluno.anoLetivo) || db.anoAtual;
+            const chave = `${anoRef}_${alunoId}`;
+            if (!db.financeiro) db.financeiro = {};
+            if (!db.financeiro[chave]) db.financeiro[chave] = {};
+
+            const atual = obterRegistroMesFinanceiro(db.financeiro[chave], mes);
+            if (campo === 'valor') {
+                const v = parseFloat(valor);
+                atual.valor = isNaN(v) || v < 0 ? 0 : v;
+            } else if (campo === 'data') {
+                atual.data = valor || '';
+            }
+
+            db.financeiro[chave][mes] = atual;
+            await salvarNaNuvem();
+            renderizarFinanceiro();
+        }
+
+        function atualizarBotoesPresetGrade() {
+            document.querySelectorAll('.grade-preset-btn').forEach(btn => {
+                const ativo = btn.dataset.gradePreset === filtroGradePresetAtivo;
+                if (ativo) {
+                    btn.className = 'grade-preset-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-blue-800 text-white cursor-pointer';
+                } else {
+                    btn.className = 'grade-preset-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer';
+                }
+            });
+        }
+
+        function aplicarFiltroGradeRapido(preset) {
+            filtroGradePresetAtivo = preset;
+            const selAno = document.getElementById('filtro-grade-ano');
+            const selMod = document.getElementById('filtro-grade-modalidade');
+
+            if (preset === 'todos') {
+                selAno.value = 'todos';
+                selMod.value = 'todas';
+            } else {
+                const [anoPart, modPart] = preset.split(' - ');
+                selAno.value = anoPart.startsWith('2') ? '2' : anoPart.startsWith('3') ? '3' : '1';
+                selMod.value = modPart || 'todas';
+            }
+            atualizarBotoesPresetGrade();
+            renderizarDocentesEGrade();
+        }
+
+        function renderizarDocentesEGrade() {
+            atualizarBotoesPresetGrade();
+            const filtroAnoEl = document.getElementById('filtro-grade-ano');
+            const filtroModEl = document.getElementById('filtro-grade-modalidade');
+            const filtroAno = filtroAnoEl ? filtroAnoEl.value : 'todos';
+            const filtroMod = filtroModEl ? filtroModEl.value : 'todas';
+
+            const listaProf = document.getElementById('lista-professores');
+            listaProf.innerHTML = db.professores.length > 0
+                ? db.professores.map(p => `
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <p class="text-xs font-extrabold text-slate-900 break-words">${p.nome}</p>
+                                <span class="px-2 py-0.5 bg-indigo-100 text-indigo-900 text-[10px] font-bold rounded">${p.modalidade || 'Presencial e EAD'}</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 break-words mt-0.5">${p.email} • ${p.telefone || 'Sem WhatsApp'}</p>
+                            ${p.formacao ? `<p class="text-[10px] text-slate-600 font-medium break-words">Formação: ${p.formacao}</p>` : ''}
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button onclick="editarProfessor('${p.id}')" title="Editar Professor" class="p-1.5 bg-blue-100 text-blue-800 hover:bg-blue-200 rounded-lg cursor-pointer"><i data-lucide="edit-2" class="w-3.5 h-3.5"></i></button>
+                            <button onclick="enviarCredenciaisWhatsApp('${p.id}')" title="Enviar Acesso via WhatsApp" class="p-1.5 bg-emerald-100 text-emerald-800 hover:bg-emerald-200 rounded-lg cursor-pointer"><i data-lucide="send" class="w-3.5 h-3.5"></i></button>
+                            <button onclick="excluirProfessor('${p.id}')" title="Remover" class="p-1.5 bg-rose-100 text-rose-800 hover:bg-rose-200 rounded-lg cursor-pointer"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                    </div>
+                `).join('')
+                : `<p class="text-xs text-slate-400 text-center py-6">Nenhum professor cadastrado ainda. Clique em "Cadastrar Professor".</p>`;
+
+            const listaDisc = document.getElementById('lista-disciplinas-grade');
+            const discsAno = db.disciplinas.filter(d => {
+                if (String(d.anoLetivo || '2026') !== String(db.anoAtual)) return false;
+                const anoD = String(d.anoCurso || (d.turma && d.turma.startsWith('2') ? '2' : d.turma && d.turma.startsWith('3') ? '3' : '1'));
+                const modD = (d.turma && d.turma.includes('EAD')) ? 'EAD' : 'Presencial';
+                const matchAno = filtroAno === 'todos' || anoD === filtroAno;
+                const matchMod = filtroMod === 'todas' || modD === filtroMod;
+                return matchAno && matchMod;
+            });
+
+            listaDisc.innerHTML = discsAno.length > 0
+                ? discsAno.map(d => {
+                    const prof = db.professores.find(p => p.id === d.professorId);
+                    return `
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <span class="px-2 py-0.5 bg-blue-100 text-blue-900 text-[10px] font-bold rounded">${d.anoCurso || 1}º Ano • ${d.turma}</span>
+                                <p class="text-xs font-extrabold text-slate-900 mt-1 break-words">${d.nome} (${d.creditos || 2} créd. • ${d.ch}h)</p>
+                                <p class="text-[11px] text-slate-600 break-words">Prof(a): <strong>${prof ? prof.nome : 'Não atribuído'}</strong></p>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button type="button" onclick="editarDisciplina('${d.id}')" title="Editar Disciplina" class="p-1.5 text-blue-700 hover:bg-blue-100 rounded-lg cursor-pointer"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
+                                <button type="button" onclick="excluirDisciplina('${d.id}')" title="Excluir Disciplina" class="p-1.5 text-rose-700 hover:bg-rose-100 rounded-lg cursor-pointer"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                            </div>
+                        </div>
+                    `;
+                }).join('')
+                : `<p class="text-xs text-slate-400 text-center py-6">Nenhuma disciplina encontrada para o ano e modalidade selecionados.</p>`;
             lucide.createIcons();
+        }
+
+        function abrirModalRestaurarDisciplinas() {
+            document.getElementById('modal-restaurar-disciplinas').classList.remove('hidden');
+        }
+
+        function fecharModalRestaurarDisciplinas() {
+            document.getElementById('modal-restaurar-disciplinas').classList.add('hidden');
+        }
+
+        async function restaurarGradeCompleta123() {
+            const mod = document.getElementById('restaurar-modalidade').value;
+            const adicionadas = [];
+            CATALOGO_DISCIPLINAS.forEach((item, i) => {
+                const ano = item.ano || '1';
+                const turma = `${ano}º Ano - ${mod}`;
+                const jaExiste = db.disciplinas.some(d =>
+                    String(d.anoLetivo || '2026') === String(db.anoAtual) &&
+                    d.turma === turma &&
+                    d.nome.toUpperCase() === item.nome.toUpperCase()
+                );
+                if (!jaExiste) {
+                    db.disciplinas.push({
+                        id: `disc_rest_${Date.now()}_${i}`,
+                        nome: item.nome.toUpperCase(),
+                        anoCurso: ano,
+                        creditos: item.creditos,
+                        ch: item.ch,
+                        turma: turma,
+                        professorId: '',
+                        anoLetivo: db.anoAtual
+                    });
+                    adicionadas.push(item.nome);
+                }
+            });
+            await salvarNaNuvem();
+            fecharModalRestaurarDisciplinas();
+            renderizarDocentesEGrade();
+            renderizarDashboard();
+            alert(`${adicionadas.length} disciplina(s) adicionada(s)/recuperada(s) na modalidade ${mod}!`);
+        }
+
+        async function importarDisciplinasDaLista() {
+            const texto = document.getElementById('restaurar-lista-texto').value || '';
+            const ano = document.getElementById('restaurar-ano-lista').value;
+            const mod = document.getElementById('restaurar-mod-lista').value;
+            const turma = `${ano}º Ano - ${mod}`;
+            const linhas = texto.split(/\r?\n/).map(l => l.trim().toUpperCase()).filter(Boolean);
+
+            if (linhas.length === 0) {
+                alert('Digite ou cole pelo menos uma disciplina.');
+                return;
+            }
+
+            let count = 0;
+            linhas.forEach((nome, idx) => {
+                const base = CATALOGO_DISCIPLINAS.find(c => c.nome.toUpperCase() === nome);
+                const jaExiste = db.disciplinas.some(d =>
+                    String(d.anoLetivo || '2026') === String(db.anoAtual) &&
+                    d.turma === turma &&
+                    d.nome.toUpperCase() === nome
+                );
+                if (!jaExiste) {
+                    db.disciplinas.push({
+                        id: `disc_imp_${Date.now()}_${idx}`,
+                        nome: nome,
+                        anoCurso: ano,
+                        creditos: base ? base.creditos : 2,
+                        ch: base ? base.ch : 36,
+                        turma: turma,
+                        professorId: '',
+                        anoLetivo: db.anoAtual
+                    });
+                    count++;
+                }
+            });
+
+            await salvarNaNuvem();
+            document.getElementById('restaurar-lista-texto').value = '';
+            fecharModalRestaurarDisciplinas();
+            renderizarDocentesEGrade();
+            renderizarDashboard();
+            alert(`${count} disciplina(s) adicionada(s) em ${turma}!`);
         }
 
         function abrirModalProfessor() {
             document.getElementById('form-professor').reset();
             document.getElementById('prof-id').value = '';
+            document.getElementById('prof-modalidade').value = 'Presencial e EAD';
+            document.getElementById('prof-senha').value = 'itq2026';
+            document.getElementById('modal-professor-titulo').textContent = 'Cadastrar Novo Professor(a)';
+            document.getElementById('modal-professor').classList.remove('hidden');
+        }
+
+        function editarProfessor(id) {
+            const p = db.professores.find(x => x.id === id);
+            if (!p) return;
+            document.getElementById('prof-id').value = p.id;
+            document.getElementById('prof-nome').value = p.nome || '';
+            document.getElementById('prof-cpf').value = p.cpf || '';
+            document.getElementById('prof-modalidade').value = p.modalidade || 'Presencial e EAD';
+            document.getElementById('prof-email').value = p.email || '';
+            document.getElementById('prof-telefone').value = p.telefone || '';
+            document.getElementById('prof-formacao').value = p.formacao || '';
+            document.getElementById('prof-senha').value = p.senha || 'itq2026';
+            document.getElementById('modal-professor-titulo').textContent = 'Editar Cadastro do Professor(a)';
             document.getElementById('modal-professor').classList.remove('hidden');
         }
 
@@ -2789,16 +3523,26 @@
 
         document.getElementById('form-professor').addEventListener('submit', async (e) => {
             e.preventDefault();
-            db.professores.push({
-                id: `prof_${Date.now()}`,
+            const id = document.getElementById('prof-id').value;
+            const dadosProf = {
+                id: id || `prof_${Date.now()}`,
                 nome: document.getElementById('prof-nome').value.trim(),
+                cpf: document.getElementById('prof-cpf').value.trim(),
+                modalidade: document.getElementById('prof-modalidade').value,
                 email: document.getElementById('prof-email').value.trim(),
                 telefone: document.getElementById('prof-telefone').value.trim(),
+                formacao: document.getElementById('prof-formacao').value.trim(),
                 senha: document.getElementById('prof-senha').value.trim() || 'itq2026'
-            });
+            };
+
+            const idx = db.professores.findIndex(p => p.id === id);
+            if (idx !== -1) db.professores[idx] = { ...db.professores[idx], ...dadosProf };
+            else db.professores.push(dadosProf);
+
             await salvarNaNuvem();
             fecharModalProfessor();
             renderizarDocentesEGrade();
+            renderizarDashboard();
         });
 
         async function excluirProfessor(id) {
@@ -2806,20 +3550,82 @@
             db.professores = db.professores.filter(p => p.id !== id);
             await salvarNaNuvem();
             renderizarDocentesEGrade();
+            renderizarDashboard();
         }
 
         function enviarCredenciaisWhatsApp(profId) {
             const p = db.professores.find(x => x.id === profId);
             if (!p) return;
             const tel = (p.telefone || '').replace(/\D/g, '');
-            const msg = `Olá Prof(a). ${p.nome}! Seguem os seus dados de acesso ao Portal Acadêmico ITQ:\nLink: ${URL_PORTAL_PUBLICO}\nPerfil: Docente / Professor\nE-mail: ${p.email}\nSenha: ${p.senha || 'itq2026'}`;
+            const msg = `Olá Prof(a). ${p.nome}! Seguem os seus dados de acesso ao Portal Acadêmico ITQ (Alagoas - Brasil):\nLink: ${URL_PORTAL_PUBLICO}\nPerfil: Docente / Professor\nE-mail: ${p.email}\nSenha: ${p.senha || 'itq2026'}`;
             window.open(`https://wa.me/55${tel}?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        function sincronizarTurmaComAnoEModalidade() {
+            const ano = document.getElementById('disc-ano-curso').value;
+            const turmaSel = document.getElementById('disc-turma');
+            const modAtual = turmaSel.value.includes('EAD') ? 'EAD' : 'Presencial';
+            turmaSel.value = `${ano}º Ano - ${modAtual}`;
+        }
+
+        function renderizarCaixaSelecaoDisciplinas(nomeSelecionado = '') {
+            const caixa = document.getElementById('caixa-selecao-disciplinas');
+            if (!caixa) return;
+            const alvo = String(nomeSelecionado || '').trim().toUpperCase();
+
+            caixa.innerHTML = CATALOGO_DISCIPLINAS.map(item => {
+                const selecionada = alvo && item.nome.toUpperCase() === alvo;
+                return `
+                    <button type="button" onclick="selecionarDisciplinaDaCaixa('${item.nome.replace(/'/g, "\\'")}', ${item.creditos}, ${item.ch}, '${item.ano || '1'}')" class="w-full px-3.5 py-2 text-left text-xs flex items-center justify-between gap-2 transition-colors cursor-pointer ${selecionada ? 'bg-emerald-100 text-emerald-950 font-extrabold' : 'hover:bg-blue-50 text-slate-800 font-semibold'}">
+                        <span class="truncate">${item.nome}</span>
+                        <span class="text-[10px] font-bold shrink-0 px-2 py-0.5 rounded ${selecionada ? 'bg-emerald-700 text-white' : 'bg-slate-200 text-slate-700'}">${item.creditos} créd • ${item.ch}h</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selecionarDisciplinaDaCaixa(nome, creditos, ch, anoSugerido = '') {
+            document.getElementById('disc-nome').value = nome;
+            document.getElementById('disc-creditos').value = creditos;
+            document.getElementById('disc-ch').value = ch;
+            if (anoSugerido) {
+                document.getElementById('disc-ano-curso').value = anoSugerido;
+                sincronizarTurmaComAnoEModalidade();
+            }
+            renderizarCaixaSelecaoDisciplinas(nome);
         }
 
         function abrirModalDisciplina() {
             document.getElementById('form-disciplina').reset();
+            document.getElementById('disc-id').value = '';
             const selProf = document.getElementById('disc-professor');
             selProf.innerHTML = `<option value="">-- Selecione o Docente --</option>` + db.professores.map(p => `<option value="${p.id}">${p.nome}</option>`).join('');
+            renderizarCaixaSelecaoDisciplinas('');
+            document.getElementById('disc-nome').addEventListener('input', (ev) => {
+                renderizarCaixaSelecaoDisciplinas(ev.target.value);
+            }, { once: true });
+            document.getElementById('modal-disciplina').classList.remove('hidden');
+        }
+
+        function editarDisciplina(id) {
+            const d = db.disciplinas.find(x => x.id === id);
+            if (!d) return;
+            document.getElementById('form-disciplina').reset();
+            document.getElementById('disc-id').value = d.id;
+            document.getElementById('disc-nome').value = d.nome || '';
+            document.getElementById('disc-ano-curso').value = String(d.anoCurso || (d.turma && d.turma.startsWith('2') ? '2' : d.turma && d.turma.startsWith('3') ? '3' : '1'));
+            document.getElementById('disc-creditos').value = d.creditos || 2;
+            document.getElementById('disc-ch').value = d.ch || 36;
+            document.getElementById('disc-turma').value = d.turma || '1º Ano - Presencial';
+
+            const selProf = document.getElementById('disc-professor');
+            selProf.innerHTML = `<option value="">-- Selecione o Docente --</option>` + db.professores.map(p => `<option value="${p.id}">${p.nome}</option>`).join('');
+            selProf.value = d.professorId || '';
+
+            renderizarCaixaSelecaoDisciplinas(d.nome || '');
+            document.getElementById('disc-nome').addEventListener('input', (ev) => {
+                renderizarCaixaSelecaoDisciplinas(ev.target.value);
+            }, { once: true });
             document.getElementById('modal-disciplina').classList.remove('hidden');
         }
 
@@ -2829,8 +3635,9 @@
 
         document.getElementById('form-disciplina').addEventListener('submit', async (e) => {
             e.preventDefault();
-            db.disciplinas.push({
-                id: `disc_${Date.now()}`,
+            const idExistente = document.getElementById('disc-id').value;
+            const dadosDisc = {
+                id: idExistente || `disc_${Date.now()}`,
                 nome: document.getElementById('disc-nome').value.trim().toUpperCase(),
                 anoCurso: document.getElementById('disc-ano-curso').value,
                 creditos: parseInt(document.getElementById('disc-creditos').value) || 2,
@@ -2838,10 +3645,24 @@
                 turma: document.getElementById('disc-turma').value,
                 professorId: document.getElementById('disc-professor').value,
                 anoLetivo: db.anoAtual
-            });
+            };
+
+            if (idExistente) {
+                const idx = db.disciplinas.findIndex(d => d.id === idExistente);
+                if (idx !== -1) {
+                    dadosDisc.anoLetivo = db.disciplinas[idx].anoLetivo || db.anoAtual;
+                    db.disciplinas[idx] = { ...db.disciplinas[idx], ...dadosDisc };
+                } else {
+                    db.disciplinas.push(dadosDisc);
+                }
+            } else {
+                db.disciplinas.push(dadosDisc);
+            }
+
             await salvarNaNuvem();
             fecharModalDisciplina();
             renderizarDocentesEGrade();
+            renderizarDashboard();
         });
 
         async function excluirDisciplina(id) {
@@ -2849,7 +3670,86 @@
             db.disciplinas = db.disciplinas.filter(d => d.id !== id);
             await salvarNaNuvem();
             renderizarDocentesEGrade();
+            renderizarDashboard();
         }
+
+        function renderizarPainelTI() {
+            const filtro = document.getElementById('ti-filtro-perfil').value;
+            const tbody = document.getElementById('tabela-logs-ti');
+            const roleNomes = {
+                diretor: 'Diretor(a)',
+                secretario: 'Secretário(a)',
+                coordenador: 'Coordenador(a)',
+                admin_ti: 'Admin TI',
+                professor: 'Docente',
+                aluno: 'Aluno'
+            };
+
+            const logs = (db.logsAcesso || []).filter(l => filtro === 'todos' || l.role === filtro);
+            if (logs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="3" class="py-6 text-center text-slate-400">Nenhum acesso registrado ainda.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = logs.map(l => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-2.5 px-3 font-mono text-[11px] text-slate-700 whitespace-nowrap">${l.dataHora}</td>
+                    <td class="py-2.5 px-3">
+                        <div class="font-bold text-slate-900">${l.nome}</div>
+                        <div class="text-[10px] text-slate-500">${l.identificador || ''}</div>
+                    </td>
+                    <td class="py-2.5 px-3">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-900">${roleNomes[l.role] || l.role}</span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function popularUsuariosResetTI() {
+            const cat = document.getElementById('ti-reset-categoria').value;
+            const sel = document.getElementById('ti-reset-usuario');
+
+            if (cat === 'admin') {
+                sel.innerHTML = Object.entries(CREDENCIAIS_ADMIN).map(([key, val]) =>
+                    `<option value="${key}">${val.nome} (${val.user})</option>`
+                ).join('');
+            } else if (cat === 'professor') {
+                sel.innerHTML = db.professores.length > 0
+                    ? db.professores.map(p => `<option value="${p.id}">${p.nome} (${p.email})</option>`).join('')
+                    : `<option value="">Nenhum docente cadastrado</option>`;
+            } else if (cat === 'aluno') {
+                sel.innerHTML = db.alunos.length > 0
+                    ? db.alunos.map(a => `<option value="${a.id}">${a.nome} - Mat: ${a.matricula}</option>`).join('')
+                    : `<option value="">Nenhum aluno cadastrado</option>`;
+            }
+        }
+
+        document.getElementById('form-ti-reset-senha').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (usuarioLogado.role !== 'admin_ti') return;
+
+            const cat = document.getElementById('ti-reset-categoria').value;
+            const targetId = document.getElementById('ti-reset-usuario').value;
+            const novaSenha = document.getElementById('ti-reset-nova-senha').value.trim();
+
+            if (!targetId || novaSenha.length < 4) return;
+
+            if (cat === 'admin') {
+                if (!db.senhasAdmin) db.senhasAdmin = {};
+                db.senhasAdmin[targetId] = novaSenha;
+                localStorage.setItem(`itq_pass_${targetId}`, novaSenha);
+            } else if (cat === 'professor') {
+                const idx = db.professores.findIndex(p => p.id === targetId);
+                if (idx !== -1) db.professores[idx].senha = novaSenha;
+            } else if (cat === 'aluno') {
+                const idx = db.alunos.findIndex(a => a.id === targetId);
+                if (idx !== -1) db.alunos[idx].senha = novaSenha;
+            }
+
+            await salvarNaNuvem();
+            document.getElementById('ti-reset-nova-senha').value = '';
+            alert('Senha redefinida e salva na nuvem com sucesso!');
+        });
     </script>
 </body>
 </html>

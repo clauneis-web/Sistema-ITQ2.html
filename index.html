@@ -1138,6 +1138,31 @@
                     </div>
                 </section>
 
+                <!-- VIEW: AVALIAÇÕES EAD (GOOGLE FORMS) -->
+                <section id="view-avaliacoes_ead" class="hidden space-y-6 fade-in">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
+                        <div class="space-y-1">
+                            <h3 class="text-sm font-extrabold text-slate-900 uppercase flex items-center gap-2">
+                                <i data-lucide="file-check-2" class="w-4 h-4 text-blue-800"></i> Avaliações EAD (Google Forms)
+                            </h3>
+                            <p class="text-xs text-slate-500">Avaliações enviadas pelos professores no Google Forms para os alunos da modalidade EAD</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="filtro-ead-turma" onchange="renderizarAvaliacoesEad()" class="px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-700">
+                                <option value="todas">Todas as Turmas EAD</option>
+                                <option value="1º Ano - EAD">1º Ano - EAD</option>
+                                <option value="2º Ano - EAD">2º Ano - EAD</option>
+                                <option value="3º Ano - EAD">3º Ano - EAD</option>
+                            </select>
+                            <button type="button" id="btn-nova-avaliacao-ead" onclick="abrirModalAvaliacaoEad()" class="px-4 py-2 bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold rounded-xl shadow-sm flex items-center gap-1.5 cursor-pointer">
+                                <i data-lucide="plus-circle" class="w-4 h-4"></i> Enviar Avaliação (Forms)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="lista-avaliacoes-ead" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                </section>
+
                 <!-- VIEW: PAINEL DE SEGURANÇA E ACESSOS TI (EXCLUSIVO ADMIN_TI) -->
                 <section id="view-ti" class="hidden space-y-6 fade-in">
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -1488,6 +1513,55 @@
         </div>
     </div>
 
+    <!-- MODAL AVALIAÇÃO EAD (GOOGLE FORMS) -->
+    <div id="modal-avaliacao-ead" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden fade-in my-auto">
+            <div class="bg-blue-900 px-6 py-4 flex items-center justify-between text-white">
+                <h3 id="modal-ead-titulo-header" class="font-bold text-sm flex items-center gap-2">
+                    <i data-lucide="file-check-2" class="w-4 h-4 text-amber-400"></i> Enviar Avaliação EAD (Google Forms)
+                </h3>
+                <button type="button" onclick="fecharModalAvaliacaoEad()" class="text-blue-200 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="form-avaliacao-ead" class="p-6 space-y-4">
+                <input type="hidden" id="ead-id">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Título da Avaliação *</label>
+                    <input type="text" id="ead-titulo" required placeholder="Ex: Avaliação Somativa - Bibliologia" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm font-semibold">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Turma EAD *</label>
+                        <select id="ead-turma" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm">
+                            <option value="1º Ano - EAD">1º Ano - EAD</option>
+                            <option value="2º Ano - EAD">2º Ano - EAD</option>
+                            <option value="3º Ano - EAD">3º Ano - EAD</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Data Limite / Prazo</label>
+                        <input type="date" id="ead-prazo" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Disciplina *</label>
+                    <input type="text" id="ead-disciplina" required placeholder="Ex: BIBLIOLOGIA" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm uppercase">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Link do Google Forms *</label>
+                    <input type="url" id="ead-link-forms" required placeholder="https://docs.google.com/forms/d/..." class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Orientações aos Alunos EAD</label>
+                    <textarea id="ead-orientacoes" rows="3" placeholder="Instruções de envio, pontuação, tempo ou observações do professor..." class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+                    <button type="button" onclick="fecharModalAvaliacaoEad()" class="px-4 py-2 text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 text-xs font-bold text-white bg-blue-800 hover:bg-blue-900 rounded-lg">Publicar Avaliação EAD</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script>
         const STORAGE_KEY_ATUAL = 'itq_sistema_db_v25';
         const CHAVES_ANTIGAS = ['itq_sistema_db_v24', 'itq_sistema_db_v23', 'itq_sistema_db_v22', 'itq_sistema_db_v21', 'itq_sistema_db_v20'];
@@ -1505,7 +1579,8 @@
             resumosAula: [],
             configHistorico: {},
             logsAcesso: [],
-            senhasAdmin: {}
+            senhasAdmin: {},
+            avaliacoesEad: []
         };
         let usuarioLogado = null;
         let tipoCardAtivo = null;
@@ -1734,6 +1809,10 @@
             if (dadosNuvem.senhasAdmin && typeof dadosNuvem.senhasAdmin === 'object') {
                 db.senhasAdmin = { ...db.senhasAdmin, ...dadosNuvem.senhasAdmin };
             }
+            if (Array.isArray(dadosNuvem.avaliacoesEad)) {
+                db.avaliacoesEad = dadosNuvem.avaliacoesEad;
+                recebeuAlgo = true;
+            }
             return recebeuAlgo;
         }
 
@@ -1849,6 +1928,7 @@
                     if (!db.configHistorico) db.configHistorico = {};
                     if (!Array.isArray(db.logsAcesso)) db.logsAcesso = [];
                     if (!db.senhasAdmin || typeof db.senhasAdmin !== 'object') db.senhasAdmin = {};
+                    if (!Array.isArray(db.avaliacoesEad)) db.avaliacoesEad = [];
                     salvarDadosLocais();
                 } catch (e) {}
             } else {
@@ -2101,6 +2181,7 @@
                     { id: 'historico', label: 'Histórico Escolar', icon: 'scroll-text' },
                     { id: 'relacao', label: 'Relação por Ano', icon: 'list-ordered' },
                     { id: 'financeiro', label: 'Controle Financeiro', icon: 'wallet' },
+                    { id: 'avaliacoes_ead', label: 'Avaliações EAD (Forms)', icon: 'file-check-2' },
                     { id: 'docentes', label: 'Grade (1º–3º) & Docentes', icon: 'book-open' }
                 ];
                 if (usuarioLogado.role === 'admin_ti') {
@@ -2110,11 +2191,15 @@
                 itensMenu = [
                     { id: 'dashboard', label: 'Minhas Disciplinas', icon: 'book-marked' },
                     { id: 'diario', label: 'Diário & Notas', icon: 'clipboard-check' },
+                    { id: 'avaliacoes_ead', label: 'Avaliações EAD (Forms)', icon: 'file-check-2' },
                     { id: 'boletim', label: 'Consultar Boletins', icon: 'file-spreadsheet' }
                 ];
             } else if (isAluno) {
+                const alunoAtual = db.alunos.find(a => a.id === usuarioLogado.id);
+                const ehAlunoEad = !!(alunoAtual && String(alunoAtual.turma || '').includes('EAD'));
                 itensMenu = [
                     { id: 'dashboard', label: 'Meu Painel & Notas', icon: 'graduation-cap' },
+                    ...(ehAlunoEad ? [{ id: 'avaliacoes_ead', label: 'Avaliações EAD (Forms)', icon: 'file-check-2' }] : []),
                     { id: 'boletim', label: 'Boletim Detalhado', icon: 'file-spreadsheet' },
                     { id: 'carteirinha', label: 'Minha Carteira Digital', icon: 'id-card' }
                 ];
@@ -2157,6 +2242,7 @@
                 historico: 'Histórico Escolar Oficial (A4)',
                 relacao: 'Relação de Alunos por Ano Letivo',
                 financeiro: 'Ficha Financeira Anual e Controle de Mensalidades',
+                avaliacoes_ead: 'Avaliações EAD (Google Forms)',
                 docentes: 'Grade Curricular (1º–3º Ano • Presencial / EAD) & Docentes',
                 ti: 'Auditoria de Acessos e Segurança TI'
             };
@@ -2173,6 +2259,7 @@
                 document.getElementById('financeiro-valor-padrao').value = (parseFloat(db.valorMensalidadePadrao) || 80).toFixed(2);
                 popularSelectAlunos('financeiro-select-aluno', renderizarFinanceiro);
             }
+            if (viewId === 'avaliacoes_ead') renderizarAvaliacoesEad();
             if (viewId === 'docentes') renderizarDocentesEGrade();
             if (viewId === 'ti') {
                 popularUsuariosResetTI();
@@ -3750,6 +3837,154 @@
             document.getElementById('ti-reset-nova-senha').value = '';
             alert('Senha redefinida e salva na nuvem com sucesso!');
         });
+
+        function sanitizarLinkForms(url) {
+            const limpo = String(url || '').trim();
+            if (!/^https?:\/\//i.test(limpo)) return '';
+            return limpo;
+        }
+
+        function abrirModalAvaliacaoEad(id = '') {
+            document.getElementById('form-avaliacao-ead').reset();
+            document.getElementById('ead-id').value = '';
+            document.getElementById('modal-ead-titulo-header').innerHTML = '<i data-lucide="file-check-2" class="w-4 h-4 text-amber-400"></i> Enviar Avaliação EAD (Google Forms)';
+
+            if (id) {
+                const item = (db.avaliacoesEad || []).find(a => a.id === id);
+                if (item) {
+                    document.getElementById('ead-id').value = item.id;
+                    document.getElementById('ead-titulo').value = item.titulo || '';
+                    document.getElementById('ead-turma').value = item.turma || '1º Ano - EAD';
+                    document.getElementById('ead-prazo').value = item.prazo || '';
+                    document.getElementById('ead-disciplina').value = item.disciplina || '';
+                    document.getElementById('ead-link-forms').value = item.linkForms || '';
+                    document.getElementById('ead-orientacoes').value = item.orientacoes || '';
+                    document.getElementById('modal-ead-titulo-header').innerHTML = '<i data-lucide="edit-2" class="w-4 h-4 text-amber-400"></i> Editar Avaliação EAD (Google Forms)';
+                }
+            }
+
+            document.getElementById('modal-avaliacao-ead').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function fecharModalAvaliacaoEad() {
+            document.getElementById('modal-avaliacao-ead').classList.add('hidden');
+        }
+
+        document.getElementById('form-avaliacao-ead').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!usuarioLogado || usuarioLogado.role === 'aluno') return;
+
+            const linkValido = sanitizarLinkForms(document.getElementById('ead-link-forms').value);
+            if (!linkValido) {
+                alert('Informe um link válido começando com http:// ou https:// do Google Forms.');
+                return;
+            }
+
+            const idExistente = document.getElementById('ead-id').value;
+            const itemAnterior = idExistente ? (db.avaliacoesEad || []).find(a => a.id === idExistente) : null;
+
+            const registro = {
+                id: idExistente || `ead_${Date.now()}`,
+                titulo: document.getElementById('ead-titulo').value.trim(),
+                turma: document.getElementById('ead-turma').value,
+                prazo: document.getElementById('ead-prazo').value || '',
+                disciplina: document.getElementById('ead-disciplina').value.trim().toUpperCase(),
+                linkForms: linkValido,
+                orientacoes: document.getElementById('ead-orientacoes').value.trim(),
+                professorId: itemAnterior ? itemAnterior.professorId : (usuarioLogado.id || ''),
+                professorNome: itemAnterior ? itemAnterior.professorNome : (usuarioLogado.nome || 'Docente'),
+                anoLetivo: itemAnterior ? itemAnterior.anoLetivo : db.anoAtual,
+                criadoEm: itemAnterior ? itemAnterior.criadoEm : new Date().toLocaleDateString('pt-BR')
+            };
+
+            if (!Array.isArray(db.avaliacoesEad)) db.avaliacoesEad = [];
+            const idx = db.avaliacoesEad.findIndex(a => a.id === registro.id);
+            if (idx !== -1) db.avaliacoesEad[idx] = registro;
+            else db.avaliacoesEad.unshift(registro);
+
+            await salvarNaNuvem();
+            fecharModalAvaliacaoEad();
+            renderizarAvaliacoesEad();
+        });
+
+        async function excluirAvaliacaoEad(id) {
+            if (!confirm('Deseja excluir esta avaliação EAD?')) return;
+            db.avaliacoesEad = (db.avaliacoesEad || []).filter(a => a.id !== id);
+            await salvarNaNuvem();
+            renderizarAvaliacoesEad();
+        }
+
+        function renderizarAvaliacoesEad() {
+            const listaEl = document.getElementById('lista-avaliacoes-ead');
+            const filtroTurmaEl = document.getElementById('filtro-ead-turma');
+            const btnNova = document.getElementById('btn-nova-avaliacao-ead');
+            if (!listaEl || !usuarioLogado) return;
+
+            const isAluno = usuarioLogado.role === 'aluno';
+            const isProf = usuarioLogado.role === 'professor';
+            const isAdmin = ['diretor', 'secretario', 'coordenador', 'admin_ti'].includes(usuarioLogado.role);
+
+            if (btnNova) btnNova.classList.toggle('hidden', isAluno);
+
+            let itens = (db.avaliacoesEad || []).filter(a => String(a.anoLetivo || '2026') === String(db.anoAtual));
+
+            if (isAluno) {
+                const aluno = db.alunos.find(a => a.id === usuarioLogado.id);
+                const turmaAluno = aluno ? aluno.turma : '';
+                if (filtroTurmaEl) {
+                    filtroTurmaEl.value = turmaAluno || 'todas';
+                    filtroTurmaEl.classList.add('hidden');
+                }
+                itens = itens.filter(a => a.turma === turmaAluno);
+            } else {
+                if (filtroTurmaEl) filtroTurmaEl.classList.remove('hidden');
+                const turmaFiltro = filtroTurmaEl ? filtroTurmaEl.value : 'todas';
+                if (turmaFiltro !== 'todas') {
+                    itens = itens.filter(a => a.turma === turmaFiltro);
+                }
+            }
+
+            if (itens.length === 0) {
+                listaEl.innerHTML = `
+                    <div class="col-span-full bg-white p-8 rounded-2xl border border-dashed border-slate-300 text-center space-y-2">
+                        <p class="text-sm font-bold text-slate-600">Nenhuma avaliação EAD no Google Forms cadastrada para este filtro.</p>
+                        <p class="text-xs text-slate-400">${isAluno ? 'Aguarde o envio do seu professor na aba de Avaliações EAD.' : 'Clique em "Enviar Avaliação (Forms)" para publicar um formulário para os alunos EAD.'}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listaEl.innerHTML = itens.map(item => {
+                const podeGerenciar = isAdmin || (isProf && item.professorId === usuarioLogado.id);
+                const prazoFmt = item.prazo ? formatarDataBR(item.prazo) : 'Sem prazo definido';
+                return `
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between gap-4">
+                        <div class="space-y-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="px-2.5 py-0.5 bg-blue-100 text-blue-900 text-[10px] font-extrabold rounded-md uppercase">${item.turma}</span>
+                                <span class="text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">Prazo: ${prazoFmt}</span>
+                            </div>
+                            <p class="text-[11px] font-extrabold text-indigo-800 uppercase">${item.disciplina || 'DISCIPLINA EAD'}</p>
+                            <h4 class="text-sm font-extrabold text-slate-900 break-words leading-snug">${item.titulo}</h4>
+                            <p class="text-xs text-slate-600 whitespace-pre-line">${item.orientacoes || 'Acesse o formulário do Google Forms para responder à avaliação.'}</p>
+                            <p class="text-[11px] text-slate-500 pt-1">Enviado por: <strong class="text-slate-800">${item.professorNome || 'Docente'}</strong> • ${item.criadoEm || ''}</p>
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <a href="${item.linkForms}" target="_blank" rel="noopener noreferrer" class="flex-1 py-2 px-3 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition-colors">
+                                <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Abrir Google Forms
+                            </a>
+                            ${podeGerenciar ? `
+                                <button type="button" onclick="abrirModalAvaliacaoEad('${item.id}')" title="Editar" class="p-2 text-blue-700 hover:bg-blue-50 rounded-xl cursor-pointer"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
+                                <button type="button" onclick="excluirAvaliacaoEad('${item.id}')" title="Excluir" class="p-2 text-rose-700 hover:bg-rose-50 rounded-xl cursor-pointer"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
     </script>
 </body>
 </html>

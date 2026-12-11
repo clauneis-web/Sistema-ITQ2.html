@@ -1068,6 +1068,9 @@
                                 <p class="text-xs text-slate-500">Selecione o ano (1º, 2º ou 3º Ano) e a modalidade (Presencial ou EAD) para filtrar a grade</p>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" onclick="executarSincronizacaoManualGrade()" title="Garantir que 1º, 2º e 3º Ano tenham as mesmas disciplinas no Presencial e EAD" class="px-3.5 py-2 bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold rounded-xl shadow-sm flex items-center gap-1.5 cursor-pointer">
+                                    <i data-lucide="repeat" class="w-4 h-4"></i> Igualar Presencial & EAD
+                                </button>
                                 <button type="button" onclick="abrirModalRestaurarDisciplinas()" class="px-3.5 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl shadow-sm flex items-center gap-1.5 cursor-pointer">
                                     <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Recuperar / Adicionar Grade
                                 </button>
@@ -1255,8 +1258,9 @@
                     <div>
                         <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Modalidade para Grade Padrão</label>
                         <select id="restaurar-modalidade" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm">
-                            <option value="Presencial">Presencial</option>
-                            <option value="EAD">EAD</option>
+                            <option value="AMBAS">Presencial e EAD (Mesmas Disciplinas)</option>
+                            <option value="Presencial">Somente Presencial</option>
+                            <option value="EAD">Somente EAD</option>
                         </select>
                     </div>
                     <div class="flex items-end">
@@ -1281,6 +1285,7 @@
                         <div>
                             <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Modalidade da Lista</label>
                             <select id="restaurar-mod-lista" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs">
+                                <option value="AMBAS">Presencial e EAD (Ambas)</option>
                                 <option value="Presencial">Presencial</option>
                                 <option value="EAD">EAD</option>
                             </select>
@@ -1488,16 +1493,30 @@
                         <input type="number" id="disc-ch" value="36" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm">
                     </div>
                 </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Período — Início</label>
+                        <input type="date" id="disc-periodo-inicio" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Período — Término</label>
+                        <input type="date" id="disc-periodo-fim" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm">
+                    </div>
+                </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Turma / Modalidade *</label>
                     <select id="disc-turma" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm">
-                        <option value="1º Ano - EAD">1º Ano - EAD</option>
                         <option value="1º Ano - Presencial">1º Ano - Presencial</option>
-                        <option value="2º Ano - EAD">2º Ano - EAD</option>
+                        <option value="1º Ano - EAD">1º Ano - EAD</option>
                         <option value="2º Ano - Presencial">2º Ano - Presencial</option>
-                        <option value="3º Ano - EAD">3º Ano - EAD</option>
+                        <option value="2º Ano - EAD">2º Ano - EAD</option>
                         <option value="3º Ano - Presencial">3º Ano - Presencial</option>
+                        <option value="3º Ano - EAD">3º Ano - EAD</option>
                     </select>
+                    <label class="mt-2 flex items-center gap-2 text-xs font-semibold text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 cursor-pointer">
+                        <input type="checkbox" id="disc-replicar-ambas" checked class="w-4 h-4 accent-emerald-700 rounded">
+                        <span>Manter automaticamente nas duas modalidades (Presencial e EAD) do mesmo ano</span>
+                    </label>
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Professor(a) Responsável</label>
@@ -1726,6 +1745,87 @@
             }));
         }
 
+        function formatarPeriodoDisciplina(d) {
+            if (!d) return '';
+            const ini = d.periodoInicio ? formatarDataBR(d.periodoInicio) : '';
+            const fim = d.periodoFim ? formatarDataBR(d.periodoFim) : '';
+            if (ini && fim) return `${ini} a ${fim}`;
+            if (ini) return `a partir de ${ini}`;
+            if (fim) return `até ${fim}`;
+            return '';
+        }
+
+        function obterBadgePeriodoHtml(d, compacto = false) {
+            const txt = formatarPeriodoDisciplina(d);
+            if (!txt) return '';
+            if (compacto) {
+                return `<span class="text-[10px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">Período: ${txt}</span>`;
+            }
+            return `<p class="text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-md px-2 py-0.5 inline-flex items-center gap-1 mt-1"><i data-lucide="calendar-range" class="w-3 h-3 shrink-0"></i> Período: <strong>${txt}</strong></p>`;
+        }
+
+        function sincronizarDisciplinasPresencialEEad(anoLetivoRef = null) {
+            const anoAlvo = String(anoLetivoRef || db.anoAtual);
+            const turmasPairs = [
+                ['1º Ano - Presencial', '1º Ano - EAD', '1'],
+                ['2º Ano - Presencial', '2º Ano - EAD', '2'],
+                ['3º Ano - Presencial', '3º Ano - EAD', '3']
+            ];
+
+            let alterou = false;
+            turmasPairs.forEach(([turmaPres, turmaEad, anoNum]) => {
+                const atuais = db.disciplinas.filter(d =>
+                    String(d.anoLetivo || '2026') === anoAlvo &&
+                    (d.turma === turmaPres || d.turma === turmaEad)
+                );
+
+                const mapaPorNome = new Map();
+                atuais.forEach(d => {
+                    const nomeKey = String(d.nome || '').trim().toUpperCase();
+                    if (!nomeKey) return;
+                    if (!mapaPorNome.has(nomeKey)) {
+                        mapaPorNome.set(nomeKey, { pres: null, ead: null });
+                    }
+                    const entry = mapaPorNome.get(nomeKey);
+                    if (d.turma === turmaPres) entry.pres = d;
+                    if (d.turma === turmaEad) entry.ead = d;
+                });
+
+                mapaPorNome.forEach((entry, nomeKey) => {
+                    if (entry.pres && !entry.ead) {
+                        db.disciplinas.push({
+                            id: `disc_sync_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                            nome: nomeKey,
+                            anoCurso: anoNum,
+                            creditos: entry.pres.creditos || 2,
+                            ch: entry.pres.ch || 36,
+                            turma: turmaEad,
+                            professorId: entry.pres.professorId || '',
+                            periodoInicio: entry.pres.periodoInicio || '',
+                            periodoFim: entry.pres.periodoFim || '',
+                            anoLetivo: anoAlvo
+                        });
+                        alterou = true;
+                    } else if (entry.ead && !entry.pres) {
+                        db.disciplinas.push({
+                            id: `disc_sync_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                            nome: nomeKey,
+                            anoCurso: anoNum,
+                            creditos: entry.ead.creditos || 2,
+                            ch: entry.ead.ch || 36,
+                            turma: turmaPres,
+                            professorId: entry.ead.professorId || '',
+                            periodoInicio: entry.ead.periodoInicio || '',
+                            periodoFim: entry.ead.periodoFim || '',
+                            anoLetivo: anoAlvo
+                        });
+                        alterou = true;
+                    }
+                });
+            });
+            return alterou;
+        }
+
         function normalizarListaDisciplinas(lista) {
             if (!Array.isArray(lista)) return [];
             return lista.map((d, idx) => {
@@ -1740,6 +1840,8 @@
                     ch: parseInt(d.ch || d.CH) || 36,
                     turma: turmaStr,
                     professorId: d.professorId ? String(d.professorId) : '',
+                    periodoInicio: d.periodoInicio || '',
+                    periodoFim: d.periodoFim || '',
                     anoLetivo: String(d.anoLetivo || db.anoAtual)
                 };
             });
@@ -1929,6 +2031,7 @@
                     if (!Array.isArray(db.logsAcesso)) db.logsAcesso = [];
                     if (!db.senhasAdmin || typeof db.senhasAdmin !== 'object') db.senhasAdmin = {};
                     if (!Array.isArray(db.avaliacoesEad)) db.avaliacoesEad = [];
+                    sincronizarDisciplinasPresencialEEad(db.anoAtual);
                     salvarDadosLocais();
                 } catch (e) {}
             } else {
@@ -1968,6 +2071,7 @@
                 if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
                 const dados = await resp.json();
                 if (mesclarDadosNuvem(dados)) {
+                    sincronizarDisciplinasPresencialEEad(db.anoAtual);
                     salvarDadosLocais();
                 }
                 if (badge) {
@@ -2690,6 +2794,7 @@
                                 <span class="text-[11px] font-bold text-slate-500">Ano: ${d.anoLetivo || db.anoAtual}</span>
                             </div>
                             <h4 class="text-sm font-extrabold text-slate-900 break-words leading-snug">${d.nome}</h4>
+                            ${obterBadgePeriodoHtml(d, false)}
                             <div class="space-y-1 text-xs text-slate-600 pt-1">
                                 <p class="flex items-center gap-1.5 break-words"><i data-lucide="graduation-cap" class="w-3.5 h-3.5 text-blue-700 shrink-0"></i> <strong>Turma:</strong> ${d.turma}</p>
                                 <p class="flex items-center gap-1.5 break-words"><i data-lucide="monitor" class="w-3.5 h-3.5 text-indigo-700 shrink-0"></i> <strong>Modalidade:</strong> ${modalidade}</p>
@@ -2733,9 +2838,10 @@
                     <tr class="hover:bg-slate-50">
                         <td class="py-3 px-4">
                             <div class="font-extrabold text-slate-900 break-words">${d.nome}</div>
-                            <div class="text-[11px] text-slate-500 flex items-center gap-1.5 mt-0.5 break-words">
+                            <div class="text-[11px] text-slate-500 flex flex-wrap items-center gap-1.5 mt-0.5 break-words">
                                 <span class="px-1.5 py-0.2 bg-slate-200 text-slate-700 rounded font-bold text-[10px]">${d.anoCurso || 1}º Ano</span>
                                 <span>• Prof(a). <strong class="text-blue-900">${nomeProf}</strong></span>
+                                ${obterBadgePeriodoHtml(d, true)}
                             </div>
                         </td>
                         <td class="py-3 px-3 text-center font-semibold">${stats.freqTexto}</td>
@@ -2945,7 +3051,10 @@
 
             const disc = db.disciplinas.find(d => d.id === discId);
             const prof = disc ? db.professores.find(p => p.id === disc.professorId) : null;
-            document.getElementById('diario-disc-titulo').textContent = disc ? `${disc.anoCurso || 1}º Ano - ${disc.nome}` : 'Selecione uma disciplina';
+            const periodoDiario = disc ? formatarPeriodoDisciplina(disc) : '';
+            document.getElementById('diario-disc-titulo').textContent = disc
+                ? `${disc.anoCurso || 1}º Ano - ${disc.nome}${periodoDiario ? ' • Período: ' + periodoDiario : ''}`
+                : 'Selecione uma disciplina';
             document.getElementById('diario-disc-prof').textContent = `Docente: ${prof ? prof.nome : 'Não atribuído'}`;
             document.getElementById('diario-disc-ch').textContent = disc ? `Carga Horária: ${disc.ch}h` : '';
 
@@ -3088,7 +3197,7 @@
                             <td class="border border-slate-300 py-2.5 px-3">
                                 <div class="font-extrabold text-slate-900 break-words">${d.nome}</div>
                                 <div class="text-[11px] text-slate-500 mt-0.5 break-words">
-                                    <span class="font-bold text-slate-700">${d.anoCurso || 1}º Ano</span> • Professor(a): <strong class="text-blue-900">${nomeProf}</strong>
+                                    <span class="font-bold text-slate-700">${d.anoCurso || 1}º Ano</span> • Professor(a): <strong class="text-blue-900">${nomeProf}</strong>${formatarPeriodoDisciplina(d) ? ' • Período: <strong class="text-slate-700">' + formatarPeriodoDisciplina(d) + '</strong>' : ''}
                                 </div>
                             </td>
                             <td class="border border-slate-300 py-2.5 px-2 text-center">${d.ch}h</td>
@@ -3480,11 +3589,20 @@
                 ? discsAno.map(d => {
                     const prof = db.professores.find(p => p.id === d.professorId);
                     return `
-                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
-                            <div class="min-w-0">
-                                <span class="px-2 py-0.5 bg-blue-100 text-blue-900 text-[10px] font-bold rounded">${d.anoCurso || 1}º Ano • ${d.turma}</span>
-                                <p class="text-xs font-extrabold text-slate-900 mt-1 break-words">${d.nome} (${d.creditos || 2} créd. • ${d.ch}h)</p>
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-2">
+                            <div class="min-w-0 flex-1 space-y-1">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="px-2 py-0.5 bg-blue-100 text-blue-900 text-[10px] font-bold rounded">${d.anoCurso || 1}º Ano • ${d.turma}</span>
+                                    ${obterBadgePeriodoHtml(d, true)}
+                                </div>
+                                <p class="text-xs font-extrabold text-slate-900 break-words">${d.nome} (${d.creditos || 2} créd. • ${d.ch}h)</p>
                                 <p class="text-[11px] text-slate-600 break-words">Prof(a): <strong>${prof ? prof.nome : 'Não atribuído'}</strong></p>
+                                <div class="pt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-600">
+                                    <span class="font-bold text-slate-700">Período de</span>
+                                    <input type="date" value="${d.periodoInicio || ''}" onchange="atualizarPeriodoDisciplina('${d.id}', 'periodoInicio', this.value)" title="Data de início do período" class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[11px] font-semibold text-slate-800">
+                                    <span class="font-bold text-slate-700">a</span>
+                                    <input type="date" value="${d.periodoFim || ''}" onchange="atualizarPeriodoDisciplina('${d.id}', 'periodoFim', this.value)" title="Data de término do período" class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[11px] font-semibold text-slate-800">
+                                </div>
                             </div>
                             <div class="flex items-center gap-1 shrink-0">
                                 <button type="button" onclick="editarDisciplina('${d.id}')" title="Editar Disciplina" class="p-1.5 text-blue-700 hover:bg-blue-100 rounded-lg cursor-pointer"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
@@ -3497,6 +3615,18 @@
             lucide.createIcons();
         }
 
+        async function executarSincronizacaoManualGrade() {
+            const mudou = sincronizarDisciplinasPresencialEEad(db.anoAtual);
+            if (mudou) {
+                await salvarNaNuvem();
+                renderizarDocentesEGrade();
+                renderizarDashboard();
+                alert('As disciplinas do 1º, 2º e 3º Ano foram igualadas entre Presencial e EAD com sucesso!');
+            } else {
+                alert('As disciplinas do 1º, 2º e 3º Ano já estão iguais no Presencial e EAD.');
+            }
+        }
+
         function abrirModalRestaurarDisciplinas() {
             document.getElementById('modal-restaurar-disciplinas').classList.remove('hidden');
         }
@@ -3507,41 +3637,47 @@
 
         async function restaurarGradeCompleta123() {
             const mod = document.getElementById('restaurar-modalidade').value;
+            const modalidadesAlvo = mod === 'AMBAS' ? ['Presencial', 'EAD'] : [mod];
             const adicionadas = [];
             CATALOGO_DISCIPLINAS.forEach((item, i) => {
                 const ano = item.ano || '1';
-                const turma = `${ano}º Ano - ${mod}`;
-                const jaExiste = db.disciplinas.some(d =>
-                    String(d.anoLetivo || '2026') === String(db.anoAtual) &&
-                    d.turma === turma &&
-                    d.nome.toUpperCase() === item.nome.toUpperCase()
-                );
-                if (!jaExiste) {
-                    db.disciplinas.push({
-                        id: `disc_rest_${Date.now()}_${i}`,
-                        nome: item.nome.toUpperCase(),
-                        anoCurso: ano,
-                        creditos: item.creditos,
-                        ch: item.ch,
-                        turma: turma,
-                        professorId: '',
-                        anoLetivo: db.anoAtual
-                    });
-                    adicionadas.push(item.nome);
-                }
+                modalidadesAlvo.forEach((m, mIdx) => {
+                    const turma = `${ano}º Ano - ${m}`;
+                    const jaExiste = db.disciplinas.some(d =>
+                        String(d.anoLetivo || '2026') === String(db.anoAtual) &&
+                        d.turma === turma &&
+                        d.nome.toUpperCase() === item.nome.toUpperCase()
+                    );
+                    if (!jaExiste) {
+                        db.disciplinas.push({
+                            id: `disc_rest_${Date.now()}_${i}_${mIdx}`,
+                            nome: item.nome.toUpperCase(),
+                            anoCurso: ano,
+                            creditos: item.creditos,
+                            ch: item.ch,
+                            turma: turma,
+                            professorId: '',
+                            periodoInicio: '',
+                            periodoFim: '',
+                            anoLetivo: db.anoAtual
+                        });
+                        adicionadas.push(`${item.nome} (${m})`);
+                    }
+                });
             });
+            sincronizarDisciplinasPresencialEEad(db.anoAtual);
             await salvarNaNuvem();
             fecharModalRestaurarDisciplinas();
             renderizarDocentesEGrade();
             renderizarDashboard();
-            alert(`${adicionadas.length} disciplina(s) adicionada(s)/recuperada(s) na modalidade ${mod}!`);
+            alert(`${adicionadas.length} registro(s) de disciplina adicionados/sincronizados entre Presencial e EAD!`);
         }
 
         async function importarDisciplinasDaLista() {
             const texto = document.getElementById('restaurar-lista-texto').value || '';
             const ano = document.getElementById('restaurar-ano-lista').value;
             const mod = document.getElementById('restaurar-mod-lista').value;
-            const turma = `${ano}º Ano - ${mod}`;
+            const modalidadesAlvo = mod === 'AMBAS' ? ['Presencial', 'EAD'] : [mod];
             const linhas = texto.split(/\r?\n/).map(l => l.trim().toUpperCase()).filter(Boolean);
 
             if (linhas.length === 0) {
@@ -3552,32 +3688,38 @@
             let count = 0;
             linhas.forEach((nome, idx) => {
                 const base = CATALOGO_DISCIPLINAS.find(c => c.nome.toUpperCase() === nome);
-                const jaExiste = db.disciplinas.some(d =>
-                    String(d.anoLetivo || '2026') === String(db.anoAtual) &&
-                    d.turma === turma &&
-                    d.nome.toUpperCase() === nome
-                );
-                if (!jaExiste) {
-                    db.disciplinas.push({
-                        id: `disc_imp_${Date.now()}_${idx}`,
-                        nome: nome,
-                        anoCurso: ano,
-                        creditos: base ? base.creditos : 2,
-                        ch: base ? base.ch : 36,
-                        turma: turma,
-                        professorId: '',
-                        anoLetivo: db.anoAtual
-                    });
-                    count++;
-                }
+                modalidadesAlvo.forEach((m, mIdx) => {
+                    const turma = `${ano}º Ano - ${m}`;
+                    const jaExiste = db.disciplinas.some(d =>
+                        String(d.anoLetivo || '2026') === String(db.anoAtual) &&
+                        d.turma === turma &&
+                        d.nome.toUpperCase() === nome
+                    );
+                    if (!jaExiste) {
+                        db.disciplinas.push({
+                            id: `disc_imp_${Date.now()}_${idx}_${mIdx}`,
+                            nome: nome,
+                            anoCurso: ano,
+                            creditos: base ? base.creditos : 2,
+                            ch: base ? base.ch : 36,
+                            turma: turma,
+                            professorId: '',
+                            periodoInicio: '',
+                            periodoFim: '',
+                            anoLetivo: db.anoAtual
+                        });
+                        count++;
+                    }
+                });
             });
 
+            sincronizarDisciplinasPresencialEEad(db.anoAtual);
             await salvarNaNuvem();
             document.getElementById('restaurar-lista-texto').value = '';
             fecharModalRestaurarDisciplinas();
             renderizarDocentesEGrade();
             renderizarDashboard();
-            alert(`${count} disciplina(s) adicionada(s) em ${turma}!`);
+            alert(`${count} disciplina(s) adicionada(s) no ${ano}º Ano (Presencial e EAD)!`);
         }
 
         function abrirModalProfessor() {
@@ -3685,6 +3827,9 @@
         function abrirModalDisciplina() {
             document.getElementById('form-disciplina').reset();
             document.getElementById('disc-id').value = '';
+            document.getElementById('disc-periodo-inicio').value = '';
+            document.getElementById('disc-periodo-fim').value = '';
+            document.getElementById('disc-replicar-ambas').checked = true;
             const selProf = document.getElementById('disc-professor');
             selProf.innerHTML = `<option value="">-- Selecione o Docente --</option>` + db.professores.map(p => `<option value="${p.id}">${p.nome}</option>`).join('');
             renderizarCaixaSelecaoDisciplinas('');
@@ -3703,7 +3848,10 @@
             document.getElementById('disc-ano-curso').value = String(d.anoCurso || (d.turma && d.turma.startsWith('2') ? '2' : d.turma && d.turma.startsWith('3') ? '3' : '1'));
             document.getElementById('disc-creditos').value = d.creditos || 2;
             document.getElementById('disc-ch').value = d.ch || 36;
+            document.getElementById('disc-periodo-inicio').value = d.periodoInicio || '';
+            document.getElementById('disc-periodo-fim').value = d.periodoFim || '';
             document.getElementById('disc-turma').value = d.turma || '1º Ano - Presencial';
+            document.getElementById('disc-replicar-ambas').checked = true;
 
             const selProf = document.getElementById('disc-professor');
             selProf.innerHTML = `<option value="">-- Selecione o Docente --</option>` + db.professores.map(p => `<option value="${p.id}">${p.nome}</option>`).join('');
@@ -3723,27 +3871,68 @@
         document.getElementById('form-disciplina').addEventListener('submit', async (e) => {
             e.preventDefault();
             const idExistente = document.getElementById('disc-id').value;
-            const dadosDisc = {
-                id: idExistente || `disc_${Date.now()}`,
-                nome: document.getElementById('disc-nome').value.trim().toUpperCase(),
-                anoCurso: document.getElementById('disc-ano-curso').value,
-                creditos: parseInt(document.getElementById('disc-creditos').value) || 2,
-                ch: parseInt(document.getElementById('disc-ch').value) || 36,
-                turma: document.getElementById('disc-turma').value,
-                professorId: document.getElementById('disc-professor').value,
-                anoLetivo: db.anoAtual
+            const nomeNovo = document.getElementById('disc-nome').value.trim().toUpperCase();
+            const anoCurso = document.getElementById('disc-ano-curso').value;
+            const creditos = parseInt(document.getElementById('disc-creditos').value) || 2;
+            const ch = parseInt(document.getElementById('disc-ch').value) || 36;
+            const periodoInicio = document.getElementById('disc-periodo-inicio').value || '';
+            const periodoFim = document.getElementById('disc-periodo-fim').value || '';
+            const turmaEscolhida = document.getElementById('disc-turma').value;
+            const professorId = document.getElementById('disc-professor').value;
+            const replicarAmbas = document.getElementById('disc-replicar-ambas').checked;
+
+            const anterior = idExistente ? db.disciplinas.find(d => d.id === idExistente) : null;
+            const anoLetivoRef = anterior ? (anterior.anoLetivo || db.anoAtual) : db.anoAtual;
+            const nomeAnterior = anterior ? String(anterior.nome || '').trim().toUpperCase() : nomeNovo;
+
+            const dadosBase = {
+                nome: nomeNovo,
+                anoCurso: anoCurso,
+                creditos: creditos,
+                ch: ch,
+                periodoInicio: periodoInicio,
+                periodoFim: periodoFim,
+                professorId: professorId,
+                anoLetivo: anoLetivoRef
             };
 
             if (idExistente) {
                 const idx = db.disciplinas.findIndex(d => d.id === idExistente);
                 if (idx !== -1) {
-                    dadosDisc.anoLetivo = db.disciplinas[idx].anoLetivo || db.anoAtual;
-                    db.disciplinas[idx] = { ...db.disciplinas[idx], ...dadosDisc };
+                    db.disciplinas[idx] = { ...db.disciplinas[idx], ...dadosBase, turma: turmaEscolhida };
                 } else {
-                    db.disciplinas.push(dadosDisc);
+                    db.disciplinas.push({ id: idExistente, ...dadosBase, turma: turmaEscolhida });
                 }
             } else {
-                db.disciplinas.push(dadosDisc);
+                const jaExisteNaTurma = db.disciplinas.find(d =>
+                    String(d.anoLetivo || '2026') === String(anoLetivoRef) &&
+                    d.turma === turmaEscolhida &&
+                    String(d.nome || '').trim().toUpperCase() === nomeNovo
+                );
+                if (jaExisteNaTurma) {
+                    Object.assign(jaExisteNaTurma, dadosBase);
+                } else {
+                    db.disciplinas.push({ id: `disc_${Date.now()}`, ...dadosBase, turma: turmaEscolhida });
+                }
+            }
+
+            if (replicarAmbas) {
+                const outraModalidade = turmaEscolhida.includes('EAD') ? 'Presencial' : 'EAD';
+                const outraTurma = `${anoCurso}º Ano - ${outraModalidade}`;
+                const irma = db.disciplinas.find(d =>
+                    String(d.anoLetivo || '2026') === String(anoLetivoRef) &&
+                    d.turma === outraTurma &&
+                    (String(d.nome || '').trim().toUpperCase() === nomeAnterior || String(d.nome || '').trim().toUpperCase() === nomeNovo)
+                );
+                if (irma) {
+                    Object.assign(irma, dadosBase, { turma: outraTurma });
+                } else {
+                    db.disciplinas.push({
+                        id: `disc_${Date.now()}_par`,
+                        ...dadosBase,
+                        turma: outraTurma
+                    });
+                }
             }
 
             await salvarNaNuvem();
@@ -3751,6 +3940,27 @@
             renderizarDocentesEGrade();
             renderizarDashboard();
         });
+
+        async function atualizarPeriodoDisciplina(id, campo, valor) {
+            const d = db.disciplinas.find(x => x.id === id);
+            if (!d) return;
+            d[campo] = valor || '';
+
+            const outraModalidade = d.turma && d.turma.includes('EAD') ? 'Presencial' : 'EAD';
+            const outraTurma = `${d.anoCurso || 1}º Ano - ${outraModalidade}`;
+            const irma = db.disciplinas.find(x =>
+                x.id !== d.id &&
+                String(x.anoLetivo || '2026') === String(d.anoLetivo || '2026') &&
+                x.turma === outraTurma &&
+                String(x.nome || '').trim().toUpperCase() === String(d.nome || '').trim().toUpperCase()
+            );
+            if (irma && !irma[campo]) {
+                irma[campo] = valor || '';
+            }
+
+            await salvarNaNuvem();
+            renderizarDocentesEGrade();
+        }
 
         async function excluirDisciplina(id) {
             if (!confirm('Remover esta disciplina da grade?')) return;

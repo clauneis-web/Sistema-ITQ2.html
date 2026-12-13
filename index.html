@@ -246,6 +246,13 @@
                 <button type="submit" id="btn-login-submit" class="w-full py-3 bg-blue-800 hover:bg-blue-900 text-white font-bold text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
                     <i data-lucide="log-in" class="w-4 h-4"></i> Acessar o Portal Acadêmico
                 </button>
+
+                <div class="pt-3 mt-1 border-t border-slate-200/80 text-center">
+                    <p class="text-[11px] text-slate-500 leading-relaxed">
+                        Desenvolvido por:<br>
+                        <strong class="text-slate-700 font-bold">Instituto Teológico Quadrangular - Alagoas/Brasil</strong>
+                    </p>
+                </div>
             </form>
         </div>
     </div>
@@ -327,6 +334,13 @@
                 <button onclick="logout()" class="w-full py-2 px-3 bg-rose-950/60 hover:bg-rose-900 text-rose-200 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-colors">
                     <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Sair do Sistema
                 </button>
+
+                <div class="pt-3 mt-2 border-t border-slate-800/80 text-center">
+                    <p class="text-[10px] text-slate-400 leading-relaxed">
+                        Desenvolvido por:<br>
+                        <strong class="text-slate-300 font-semibold">Instituto Teológico Quadrangular - Alagoas/Brasil</strong>
+                    </p>
+                </div>
             </div>
         </aside>
 
@@ -525,6 +539,9 @@
                             </div>
                         </div>
 
+                        <!-- ALERTA / AVISO INDIVIDUAL DO ESTUDANTE -->
+                        <div id="aluno-box-aviso-individual" class="hidden rounded-2xl border p-4 shadow-sm flex items-start gap-3"></div>
+
                         <!-- BLOCO 1: CENTRAL DE NOTIFICAÇÕES E PRAZOS (ALERTAS EM DESTAQUE) -->
                         <div id="aluno-central-notificacoes" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
                             <div class="flex items-center justify-between gap-2">
@@ -536,6 +553,16 @@
                             <div id="aluno-lista-alertas" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
                         </div>
 
+                        <!-- AVISO DE BLOQUEIO DE CONSULTA DE NOTAS / BOLETIM -->
+                        <div id="aluno-box-bloqueio-notas" class="hidden bg-rose-50 border-2 border-rose-200 rounded-2xl p-6 text-center space-y-2 shadow-sm">
+                            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center mx-auto">
+                                <i data-lucide="lock" class="w-6 h-6"></i>
+                            </div>
+                            <h3 class="text-base font-extrabold text-rose-900">Consulta de Notas e Boletim Temporariamente Bloqueada</h3>
+                            <p id="aluno-texto-motivo-bloqueio" class="text-xs text-rose-800 max-w-xl mx-auto leading-relaxed">Entre em contato com a Secretaria Acadêmica do ITQ/AL-001 para regularização. Sua Carteira Estudantil Digital continua disponível normalmente.</p>
+                        </div>
+
+                        <div id="aluno-secao-notas-wrapper" class="space-y-5">
                         <!-- BLOCO 2: CARDS DE RESUMO (INDICADORES RÁPIDOS) -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                             <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm border-l-4 border-l-blue-800">
@@ -578,6 +605,7 @@
                             </div>
 
                             <div id="grid-cards-disciplinas-aluno" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                        </div>
                         </div>
                     </div>
 
@@ -703,6 +731,14 @@
                         <button type="button" onclick="imprimirBoletim()" class="px-4 py-2.5 bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold rounded-xl shadow-sm flex items-center gap-2">
                             <i data-lucide="printer" class="w-4 h-4"></i> Imprimir / PDF
                         </button>
+                    </div>
+
+                    <div id="boletim-bloqueado-aviso" class="hidden bg-rose-50 border-2 border-rose-200 rounded-2xl p-8 text-center space-y-2.5 max-w-[210mm] mx-auto shadow-sm">
+                        <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center mx-auto">
+                            <i data-lucide="lock" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-base font-extrabold text-rose-900">Consulta ao Boletim Individual Bloqueada</h3>
+                        <p id="boletim-bloqueado-motivo" class="text-xs text-rose-800 max-w-lg mx-auto leading-relaxed">A visualização e impressão do boletim estão temporariamente indisponíveis para este cadastro. Procure a Secretaria Acadêmica para mais informações.</p>
                     </div>
 
                     <div id="boletim-print-area" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4 max-w-[210mm] mx-auto">
@@ -1437,6 +1473,25 @@
                         <label class="block text-xs font-bold text-slate-700 uppercase mb-1">E-mail</label>
                         <input type="email" id="aluno-email" placeholder="aluno@email.com" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm">
                     </div>
+                    <div class="sm:col-span-2 pt-2 border-t border-slate-200">
+                        <p class="text-[11px] font-extrabold text-blue-900 uppercase tracking-wide mb-2">Controle Individual de Acesso e Avisos</p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Acesso a Notas / Boletim</label>
+                        <select id="aluno-acesso-notas" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm font-semibold">
+                            <option value="normal">Liberado (Normal)</option>
+                            <option value="somente_leitura">Apenas Leitura</option>
+                            <option value="bloqueado">Bloqueado (Ocultar Notas/Boletim)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Motivo do Bloqueio / Restrição</label>
+                        <input type="text" id="aluno-motivo-bloqueio" placeholder="Ex: Regularizar pendência na secretaria" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Aviso Individual ao Estudante (Opcional)</label>
+                        <textarea id="aluno-aviso-individual" rows="2" placeholder="Mensagem exibida em destaque no painel deste estudante..." class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm"></textarea>
+                    </div>
                 </div>
                 <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
                     <button type="button" onclick="fecharModalAluno()" class="px-4 py-2 text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg">Cancelar</button>
@@ -1776,6 +1831,9 @@
                     telefone: a.telefone || a.Telefone || a.whatsapp || '',
                     email: a.email || a.Email || '',
                     validade: a.validade || a.Validade || `31/12/${anoAl}`,
+                    acessoNotas: a.acessoNotas || 'normal',
+                    motivoBloqueio: a.motivoBloqueio || '',
+                    avisoIndividual: a.avisoIndividual || '',
                     anoLetivo: anoAl
                 };
             });
@@ -2899,6 +2957,59 @@
             document.getElementById('aluno-dash-nome').textContent = aluno.nome;
             document.getElementById('aluno-dash-info').textContent = `Matrícula: ${aluno.matricula} • Turma: ${aluno.turma} • Validade: ${obterValidadeCarteira(aluno)}`;
 
+            const acessoNotas = aluno.acessoNotas || 'normal';
+            const boxAvisoInd = document.getElementById('aluno-box-aviso-individual');
+            const boxBloqueio = document.getElementById('aluno-box-bloqueio-notas');
+            const wrapperNotas = document.getElementById('aluno-secao-notas-wrapper');
+            const centralNotif = document.getElementById('aluno-central-notificacoes');
+
+            if (boxAvisoInd) {
+                const textosAviso = [];
+                if (aluno.avisoIndividual && String(aluno.avisoIndividual).trim()) {
+                    textosAviso.push(`<p class="text-xs font-semibold leading-relaxed">${String(aluno.avisoIndividual).trim()}</p>`);
+                }
+                if (acessoNotas === 'somente_leitura') {
+                    const motLeitura = aluno.motivoBloqueio && String(aluno.motivoBloqueio).trim()
+                        ? ` (${String(aluno.motivoBloqueio).trim()})`
+                        : '';
+                    textosAviso.push(`<p class="text-[11px] font-bold">Modo Apenas Leitura ativo para este cadastro${motLeitura}.</p>`);
+                }
+                if (textosAviso.length > 0) {
+                    boxAvisoInd.className = 'rounded-2xl border border-amber-300 bg-amber-50 text-amber-950 p-4 shadow-sm flex items-start gap-3';
+                    boxAvisoInd.innerHTML = `
+                        <i data-lucide="megaphone" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+                        <div class="space-y-1 flex-1">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-800 block">Aviso Individual da Coordenação / Secretaria</span>
+                            ${textosAviso.join('')}
+                        </div>
+                    `;
+                } else {
+                    boxAvisoInd.classList.add('hidden');
+                    boxAvisoInd.innerHTML = '';
+                }
+            }
+
+            if (acessoNotas === 'bloqueado') {
+                if (centralNotif) centralNotif.classList.add('hidden');
+                if (wrapperNotas) wrapperNotas.classList.add('hidden');
+                if (boxBloqueio) {
+                    boxBloqueio.classList.remove('hidden');
+                    const elMotivo = document.getElementById('aluno-texto-motivo-bloqueio');
+                    if (elMotivo) {
+                        elMotivo.textContent = (aluno.motivoBloqueio && String(aluno.motivoBloqueio).trim())
+                            ? String(aluno.motivoBloqueio).trim()
+                            : 'Entre em contato com a Secretaria Acadêmica do ITQ/AL-001 para regularização. Sua Carteira Estudantil Digital continua disponível normalmente.';
+                    }
+                }
+                document.getElementById('aluno-notif-contador').textContent = '0';
+                if (window.lucide) lucide.createIcons();
+                return;
+            } else {
+                if (centralNotif) centralNotif.classList.remove('hidden');
+                if (wrapperNotas) wrapperNotas.classList.remove('hidden');
+                if (boxBloqueio) boxBloqueio.classList.add('hidden');
+            }
+
             const disciplinasTurma = db.disciplinas.filter(
                 d => d.turma === aluno.turma && String(d.anoLetivo || '2026') === String(aluno.anoLetivo || db.anoAtual)
             );
@@ -3207,8 +3318,11 @@
                         <td class="py-3 px-4 font-bold text-slate-900">${a.nome || '-'} <span class="block text-[10px] font-mono font-normal text-slate-400">CPF: ${mascararCPF(a.cpf)}</span></td>
                         <td class="py-3 px-4 text-slate-600">${turmaExibir}</td>
                         <td class="py-3 px-4 text-slate-600">${a.telefone || a.email || '-'}</td>
-                        <td class="py-3 px-4 text-center">
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${sitExibir === 'Ativo' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${sitExibir}</span>
+                        <td class="py-3 px-4 text-center space-y-1">
+                            <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold ${sitExibir === 'Ativo' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${sitExibir}</span>
+                            ${a.acessoNotas === 'bloqueado' ? '<span class="block px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-rose-100 text-rose-900 border border-rose-200">Notas Bloqueadas</span>' : ''}
+                            ${a.acessoNotas === 'somente_leitura' ? '<span class="block px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-amber-100 text-amber-900 border border-amber-200">Apenas Leitura</span>' : ''}
+                            ${(a.avisoIndividual && String(a.avisoIndividual).trim()) ? '<span class="block px-2 py-0.5 rounded-full text-[9px] font-bold bg-blue-100 text-blue-900">Com Aviso</span>' : ''}
                         </td>
                         <td class="py-3 px-4 text-right space-x-1">
                             <button type="button" onclick="editarAluno('${chaveEdicao}')" class="p-1.5 text-blue-700 hover:bg-blue-50 rounded-lg cursor-pointer" title="Editar"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
@@ -3227,6 +3341,9 @@
             const seq = String(db.alunos.length + 1).padStart(4, '0');
             document.getElementById('aluno-matricula').value = `${db.anoAtual}${seq}`;
             document.getElementById('aluno-validade').value = `31/12/${db.anoAtual}`;
+            document.getElementById('aluno-acesso-notas').value = 'normal';
+            document.getElementById('aluno-motivo-bloqueio').value = '';
+            document.getElementById('aluno-aviso-individual').value = '';
             document.getElementById('modal-aluno').classList.remove('hidden');
         }
 
@@ -3249,6 +3366,9 @@
                 validade: validadeDigitada,
                 telefone: document.getElementById('aluno-telefone').value.trim(),
                 email: document.getElementById('aluno-email').value.trim(),
+                acessoNotas: document.getElementById('aluno-acesso-notas').value || 'normal',
+                motivoBloqueio: document.getElementById('aluno-motivo-bloqueio').value.trim(),
+                avisoIndividual: document.getElementById('aluno-aviso-individual').value.trim(),
                 anoLetivo: db.anoAtual
             };
 
@@ -3279,6 +3399,9 @@
             document.getElementById('aluno-validade').value = obterValidadeCarteira(a);
             document.getElementById('aluno-telefone').value = a.telefone || '';
             document.getElementById('aluno-email').value = a.email || '';
+            document.getElementById('aluno-acesso-notas').value = a.acessoNotas || 'normal';
+            document.getElementById('aluno-motivo-bloqueio').value = a.motivoBloqueio || '';
+            document.getElementById('aluno-aviso-individual').value = a.avisoIndividual || '';
             document.getElementById('modal-aluno-titulo').textContent = 'Editar Registro do Estudante';
             document.getElementById('modal-aluno').classList.remove('hidden');
         }
@@ -3438,6 +3561,27 @@
             const alunoId = document.getElementById('boletim-select-aluno').value;
             const aluno = db.alunos.find(a => a.id === alunoId);
             const tbody = document.getElementById('tabela-boletim-body');
+            const printArea = document.getElementById('boletim-print-area');
+            const avisoBloq = document.getElementById('boletim-bloqueado-aviso');
+
+            if (aluno && usuarioLogado.role === 'aluno' && aluno.acessoNotas === 'bloqueado') {
+                if (printArea) printArea.classList.add('hidden');
+                if (avisoBloq) {
+                    avisoBloq.classList.remove('hidden');
+                    const elMot = document.getElementById('boletim-bloqueado-motivo');
+                    if (elMot) {
+                        elMot.textContent = (aluno.motivoBloqueio && String(aluno.motivoBloqueio).trim())
+                            ? String(aluno.motivoBloqueio).trim()
+                            : 'A visualização e impressão do boletim estão temporariamente indisponíveis para este cadastro. Procure a Secretaria Acadêmica para mais informações.';
+                    }
+                }
+                if (window.lucide) lucide.createIcons();
+                return;
+            } else {
+                if (printArea) printArea.classList.remove('hidden');
+                if (avisoBloq) avisoBloq.classList.add('hidden');
+            }
+
             if (!aluno) {
                 document.getElementById('boletim-aluno-nome').textContent = 'Nenhum estudante selecionado';
                 document.getElementById('boletim-aluno-detalhes').textContent = 'Matrícula: -- • Turma: --';

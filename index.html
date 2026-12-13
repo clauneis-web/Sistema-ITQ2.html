@@ -115,6 +115,13 @@
             }
             body.printing-financeiro .print-only { display: block !important; }
 
+            #boletim-print-area tr,
+            #historico-print-area tr,
+            #financeiro-print-area tr,
+            #painel-resumo-aulas tr {
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
             .no-print { display: none !important; }
         }
     </style>
@@ -320,9 +327,25 @@
                 </div>
             </div>
 
-            <div class="p-4 mx-3 mt-4 bg-slate-800/80 rounded-xl border border-slate-700/80">
-                <p id="user-display-name" class="text-xs font-bold text-white break-words">Usuário</p>
-                <p id="user-display-role" class="text-[11px] text-amber-400 font-semibold uppercase mt-0.5 break-words">Perfil</p>
+            <div class="p-3.5 mx-3 mt-4 bg-slate-800/80 rounded-xl border border-slate-700/80 flex items-center gap-3">
+                <div class="relative shrink-0 group">
+                    <div id="user-avatar-wrapper" onclick="document.getElementById('input-foto-perfil-usuario').click()" title="Clique para alterar sua foto de perfil" class="w-12 h-12 rounded-full bg-slate-700 border-2 border-amber-400/70 flex items-center justify-center overflow-hidden cursor-pointer shadow-inner">
+                        <img id="user-avatar-img" src="" alt="Foto de Perfil" class="hidden w-full h-full object-cover">
+                        <span id="user-avatar-iniciais" class="text-sm font-extrabold text-white select-none">US</span>
+                    </div>
+                    <button type="button" onclick="document.getElementById('input-foto-perfil-usuario').click()" title="Alterar foto de perfil" class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-blue-600 hover:bg-blue-500 text-white flex items-center justify-center shadow border border-slate-900 cursor-pointer">
+                        <i data-lucide="camera" class="w-3 h-3"></i>
+                    </button>
+                    <input type="file" id="input-foto-perfil-usuario" accept="image/*" class="hidden" onchange="alterarFotoPerfilUsuario(event)">
+                </div>
+                <div class="min-w-0 flex-1">
+                    <p id="user-display-name" class="text-xs font-bold text-white break-words leading-snug">Usuário</p>
+                    <p id="user-display-role" class="text-[11px] text-amber-400 font-semibold uppercase mt-0.5 break-words">Perfil</p>
+                    <div class="flex items-center gap-2 mt-1">
+                        <button type="button" onclick="document.getElementById('input-foto-perfil-usuario').click()" class="text-[10px] font-semibold text-blue-300 hover:text-white hover:underline cursor-pointer">Alterar foto</button>
+                        <button type="button" id="btn-remover-foto-perfil" onclick="removerFotoPerfilUsuario()" class="hidden text-[10px] font-semibold text-rose-300 hover:text-rose-200 hover:underline cursor-pointer">• Remover</button>
+                    </div>
+                </div>
             </div>
 
             <nav id="sidebar-nav" class="flex-1 px-3 py-4 space-y-2 overflow-y-auto"></nav>
@@ -1569,7 +1592,7 @@
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nome da Disciplina *</label>
-                    <input type="text" id="disc-nome" required placeholder="Ex: Teologia Sistemática I" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm font-semibold">
+                    <input type="text" id="disc-nome" required oninput="renderizarCaixaSelecaoDisciplinas(this.value)" placeholder="Ex: Teologia Sistemática I" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm font-semibold">
                 </div>
                 <div class="grid grid-cols-3 gap-3">
                     <div>
@@ -1705,6 +1728,7 @@
             configHistorico: {},
             logsAcesso: [],
             senhasAdmin: {},
+            fotosPerfil: {},
             avaliacoesEad: []
         };
         let usuarioLogado = null;
@@ -2020,6 +2044,9 @@
             if (dadosNuvem.senhasAdmin && typeof dadosNuvem.senhasAdmin === 'object') {
                 db.senhasAdmin = { ...db.senhasAdmin, ...dadosNuvem.senhasAdmin };
             }
+            if (dadosNuvem.fotosPerfil && typeof dadosNuvem.fotosPerfil === 'object') {
+                db.fotosPerfil = { ...db.fotosPerfil, ...dadosNuvem.fotosPerfil };
+            }
             if (Array.isArray(dadosNuvem.avaliacoesEad)) {
                 db.avaliacoesEad = dadosNuvem.avaliacoesEad;
                 recebeuAlgo = true;
@@ -2139,6 +2166,7 @@
                     if (!db.configHistorico) db.configHistorico = {};
                     if (!Array.isArray(db.logsAcesso)) db.logsAcesso = [];
                     if (!db.senhasAdmin || typeof db.senhasAdmin !== 'object') db.senhasAdmin = {};
+                    if (!db.fotosPerfil || typeof db.fotosPerfil !== 'object') db.fotosPerfil = {};
                     if (!Array.isArray(db.avaliacoesEad)) db.avaliacoesEad = [];
                     sincronizarDisciplinasPresencialEEad(db.anoAtual);
                     salvarDadosLocais();
@@ -2188,6 +2216,7 @@
                 }
                 if (mostrarAlerta) alert('Dados sincronizados com a nuvem com sucesso!');
                 if (usuarioLogado) {
+                    atualizarAvatarPerfilSidebar();
                     atualizarInterfaceGeral();
                     renderizarTabelaAlunos();
                     if (!document.getElementById('view-docentes').classList.contains('hidden')) {
@@ -2206,23 +2235,51 @@
             }
         }
 
-        async function salvarNaNuvem() {
-            salvarDadosLocais();
-            const payload = {
-                ...db,
-                boletim: db.notas,
-                diarioDatas: db.frequencias
-            };
+        let _nuvemSyncTimer = null;
+        let _nuvemSyncEmCurso = false;
+        let _nuvemSyncPendente = false;
+        let _nuvemSyncResolvers = [];
+
+        async function _executarEnvioNuvem() {
+            if (_nuvemSyncEmCurso) {
+                _nuvemSyncPendente = true;
+                return;
+            }
+            _nuvemSyncEmCurso = true;
             try {
-                await fetch(API_URL_NUVEM, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify(payload)
-                });
+                do {
+                    _nuvemSyncPendente = false;
+                    const payload = {
+                        ...db,
+                        boletim: db.notas,
+                        diarioDatas: db.frequencias
+                    };
+                    await fetch(API_URL_NUVEM, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(payload)
+                    });
+                } while (_nuvemSyncPendente);
             } catch (e) {
                 console.warn('Erro ao enviar backup para a nuvem:', e);
+            } finally {
+                _nuvemSyncEmCurso = false;
+                const resolvers = _nuvemSyncResolvers.splice(0);
+                resolvers.forEach(r => r());
             }
+        }
+
+        function salvarNaNuvem() {
+            salvarDadosLocais();
+            if (_nuvemSyncTimer) clearTimeout(_nuvemSyncTimer);
+            return new Promise((resolve) => {
+                _nuvemSyncResolvers.push(resolve);
+                _nuvemSyncTimer = setTimeout(() => {
+                    _nuvemSyncTimer = null;
+                    _executarEnvioNuvem();
+                }, 350);
+            });
         }
 
         function ajustarPlaceholderLogin() {
@@ -2317,6 +2374,12 @@
             document.getElementById('login-info').classList.add('hidden');
             document.getElementById('user-display-name').textContent = '';
             document.getElementById('user-display-role').textContent = '';
+            const avImg = document.getElementById('user-avatar-img');
+            const avIni = document.getElementById('user-avatar-iniciais');
+            const btnRem = document.getElementById('btn-remover-foto-perfil');
+            if (avImg) { avImg.src = ''; avImg.classList.add('hidden'); }
+            if (avIni) { avIni.textContent = 'US'; avIni.classList.remove('hidden'); }
+            if (btnRem) btnRem.classList.add('hidden');
 
             document.getElementById('app-container').classList.add('hidden');
             document.getElementById('login-screen').classList.remove('hidden');
@@ -2363,6 +2426,123 @@
             document.getElementById('login-info-text').textContent = 'Senha definida com sucesso! Faça o login.';
         });
 
+        function obterChaveFotoPerfilUsuario() {
+            if (!usuarioLogado) return '';
+            return `${usuarioLogado.role}_${usuarioLogado.id || usuarioLogado.matricula || usuarioLogado.identificador || 'user'}`;
+        }
+
+        function obterIniciaisNome(nome) {
+            const partes = String(nome || '').trim().split(/\s+/).filter(Boolean);
+            if (partes.length === 0) return 'US';
+            if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase();
+            return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase();
+        }
+
+        function atualizarAvatarPerfilSidebar() {
+            if (!usuarioLogado) return;
+            const chave = obterChaveFotoPerfilUsuario();
+            let fotoUrl = (db.fotosPerfil && db.fotosPerfil[chave]) || '';
+
+            if (!fotoUrl && usuarioLogado.role === 'aluno') {
+                const al = db.alunos.find(a => a.id === usuarioLogado.id);
+                if (al && al.fotoPerfil) fotoUrl = al.fotoPerfil;
+            } else if (!fotoUrl && usuarioLogado.role === 'professor') {
+                const pr = db.professores.find(p => p.id === usuarioLogado.id);
+                if (pr && pr.fotoPerfil) fotoUrl = pr.fotoPerfil;
+            }
+
+            const imgEl = document.getElementById('user-avatar-img');
+            const iniEl = document.getElementById('user-avatar-iniciais');
+            const btnRem = document.getElementById('btn-remover-foto-perfil');
+            if (!imgEl || !iniEl) return;
+
+            iniEl.textContent = obterIniciaisNome(usuarioLogado.nome);
+
+            if (fotoUrl) {
+                imgEl.src = fotoUrl;
+                imgEl.classList.remove('hidden');
+                iniEl.classList.add('hidden');
+                if (btnRem) btnRem.classList.remove('hidden');
+            } else {
+                imgEl.src = '';
+                imgEl.classList.add('hidden');
+                iniEl.classList.remove('hidden');
+                if (btnRem) btnRem.classList.add('hidden');
+            }
+        }
+
+        function redimensionarImagemPerfil(file, maxSide = 220) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > h) {
+                            if (w > maxSide) { h = Math.round(h * maxSide / w); w = maxSide; }
+                        } else {
+                            if (h > maxSide) { w = Math.round(w * maxSide / h); h = maxSide; }
+                        }
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', 0.82));
+                    };
+                    img.onerror = reject;
+                    img.src = ev.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function alterarFotoPerfilUsuario(event) {
+            const file = event.target && event.target.files && event.target.files[0];
+            if (!file || !usuarioLogado) return;
+            try {
+                const dataUrl = await redimensionarImagemPerfil(file, 220);
+                const chave = obterChaveFotoPerfilUsuario();
+                if (!db.fotosPerfil) db.fotosPerfil = {};
+                db.fotosPerfil[chave] = dataUrl;
+
+                if (usuarioLogado.role === 'aluno') {
+                    const al = db.alunos.find(a => a.id === usuarioLogado.id);
+                    if (al) al.fotoPerfil = dataUrl;
+                } else if (usuarioLogado.role === 'professor') {
+                    const pr = db.professores.find(p => p.id === usuarioLogado.id);
+                    if (pr) pr.fotoPerfil = dataUrl;
+                }
+
+                atualizarAvatarPerfilSidebar();
+                await salvarNaNuvem();
+            } catch (err) {
+                alert('Não foi possível carregar a imagem selecionada.');
+            } finally {
+                event.target.value = '';
+            }
+        }
+
+        async function removerFotoPerfilUsuario() {
+            if (!usuarioLogado) return;
+            if (!confirm('Remover sua foto de perfil?')) return;
+            const chave = obterChaveFotoPerfilUsuario();
+            if (db.fotosPerfil && db.fotosPerfil[chave]) {
+                delete db.fotosPerfil[chave];
+            }
+            if (usuarioLogado.role === 'aluno') {
+                const al = db.alunos.find(a => a.id === usuarioLogado.id);
+                if (al) delete al.fotoPerfil;
+            } else if (usuarioLogado.role === 'professor') {
+                const pr = db.professores.find(p => p.id === usuarioLogado.id);
+                if (pr) delete pr.fotoPerfil;
+            }
+            atualizarAvatarPerfilSidebar();
+            await salvarNaNuvem();
+        }
+
         function configurarPermissoesInterface() {
             const roleLabels = {
                 diretor: 'Diretor(a) Geral',
@@ -2374,6 +2554,7 @@
             };
             document.getElementById('user-display-name').textContent = usuarioLogado.nome;
             document.getElementById('user-display-role').textContent = roleLabels[usuarioLogado.role] || usuarioLogado.role;
+            atualizarAvatarPerfilSidebar();
 
             const nav = document.getElementById('sidebar-nav');
             const isAdmin = ['diretor', 'secretario', 'coordenador', 'admin_ti'].includes(usuarioLogado.role);
@@ -2516,7 +2697,8 @@
             const inadimplentes = [];
 
             ativos.forEach(al => {
-                const fin = (db.financeiro && db.financeiro[`${db.anoAtual}_${al.id}`]) || {};
+                const anoRef = al.anoLetivo || db.anoAtual;
+                const fin = (db.financeiro && db.financeiro[`${anoRef}_${al.id}`]) || {};
                 let temPendencia = false;
                 for (let m = 0; m <= mesAtualIdx; m++) {
                     const reg = obterRegistroMesFinanceiro(fin, MESES_KEYS[m]);
@@ -3592,7 +3774,13 @@
             document.getElementById('boletim-aluno-detalhes').textContent = `Matrícula: ${aluno.matricula} • Turma: ${aluno.turma} • Situação: ${aluno.situacao}`;
             document.getElementById('boletim-ano-badge').textContent = `Ano Letivo: ${aluno.anoLetivo || db.anoAtual}`;
 
-            const disciplinas = db.disciplinas.filter(d => d.turma === aluno.turma && String(d.anoLetivo || '2026') === String(aluno.anoLetivo || db.anoAtual));
+            const disciplinas = db.disciplinas
+                .filter(d => d.turma === aluno.turma && String(d.anoLetivo || '2026') === String(aluno.anoLetivo || db.anoAtual))
+                .sort((a, b) => {
+                    const anoA = parseInt(a.anoCurso || (a.turma && a.turma.startsWith('2') ? 2 : a.turma && a.turma.startsWith('3') ? 3 : 1)) || 1;
+                    const anoB = parseInt(b.anoCurso || (b.turma && b.turma.startsWith('2') ? 2 : b.turma && b.turma.startsWith('3') ? 3 : 1)) || 1;
+                    return anoA - anoB;
+                });
             tbody.innerHTML = disciplinas.length > 0
                 ? disciplinas.map(d => {
                     const prof = db.professores.find(p => p.id === d.professorId);
@@ -4240,9 +4428,6 @@
             const selProf = document.getElementById('disc-professor');
             selProf.innerHTML = `<option value="">-- Selecione o Docente --</option>` + db.professores.map(p => `<option value="${p.id}">${p.nome}</option>`).join('');
             renderizarCaixaSelecaoDisciplinas('');
-            document.getElementById('disc-nome').addEventListener('input', (ev) => {
-                renderizarCaixaSelecaoDisciplinas(ev.target.value);
-            }, { once: true });
             document.getElementById('modal-disciplina').classList.remove('hidden');
         }
 
@@ -4266,9 +4451,6 @@
             selProf.value = d.professorId || '';
 
             renderizarCaixaSelecaoDisciplinas(d.nome || '');
-            document.getElementById('disc-nome').addEventListener('input', (ev) => {
-                renderizarCaixaSelecaoDisciplinas(ev.target.value);
-            }, { once: true });
             document.getElementById('modal-disciplina').classList.remove('hidden');
         }
 

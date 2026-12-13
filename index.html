@@ -115,6 +115,13 @@
             }
             body.printing-financeiro .print-only { display: block !important; }
 
+            #boletim-print-area tr,
+            #historico-print-area tr,
+            #financeiro-print-area tr,
+            #painel-resumo-aulas tr {
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
             .no-print { display: none !important; }
         }
     </style>
@@ -1569,7 +1576,7 @@
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nome da Disciplina *</label>
-                    <input type="text" id="disc-nome" required placeholder="Ex: Teologia Sistemática I" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm font-semibold">
+                    <input type="text" id="disc-nome" required oninput="renderizarCaixaSelecaoDisciplinas(this.value)" placeholder="Ex: Teologia Sistemática I" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm font-semibold">
                 </div>
                 <div class="grid grid-cols-3 gap-3">
                     <div>
@@ -2206,23 +2213,51 @@
             }
         }
 
-        async function salvarNaNuvem() {
-            salvarDadosLocais();
-            const payload = {
-                ...db,
-                boletim: db.notas,
-                diarioDatas: db.frequencias
-            };
+        let _nuvemSyncTimer = null;
+        let _nuvemSyncEmCurso = false;
+        let _nuvemSyncPendente = false;
+        let _nuvemSyncResolvers = [];
+
+        async function _executarEnvioNuvem() {
+            if (_nuvemSyncEmCurso) {
+                _nuvemSyncPendente = true;
+                return;
+            }
+            _nuvemSyncEmCurso = true;
             try {
-                await fetch(API_URL_NUVEM, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify(payload)
-                });
+                do {
+                    _nuvemSyncPendente = false;
+                    const payload = {
+                        ...db,
+                        boletim: db.notas,
+                        diarioDatas: db.frequencias
+                    };
+                    await fetch(API_URL_NUVEM, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(payload)
+                    });
+                } while (_nuvemSyncPendente);
             } catch (e) {
                 console.warn('Erro ao enviar backup para a nuvem:', e);
+            } finally {
+                _nuvemSyncEmCurso = false;
+                const resolvers = _nuvemSyncResolvers.splice(0);
+                resolvers.forEach(r => r());
             }
+        }
+
+        function salvarNaNuvem() {
+            salvarDadosLocais();
+            if (_nuvemSyncTimer) clearTimeout(_nuvemSyncTimer);
+            return new Promise((resolve) => {
+                _nuvemSyncResolvers.push(resolve);
+                _nuvemSyncTimer = setTimeout(() => {
+                    _nuvemSyncTimer = null;
+                    _executarEnvioNuvem();
+                }, 350);
+            });
         }
 
         function ajustarPlaceholderLogin() {
@@ -2516,7 +2551,8 @@
             const inadimplentes = [];
 
             ativos.forEach(al => {
-                const fin = (db.financeiro && db.financeiro[`${db.anoAtual}_${al.id}`]) || {};
+                const anoRef = al.anoLetivo || db.anoAtual;
+                const fin = (db.financeiro && db.financeiro[`${anoRef}_${al.id}`]) || {};
                 let temPendencia = false;
                 for (let m = 0; m <= mesAtualIdx; m++) {
                     const reg = obterRegistroMesFinanceiro(fin, MESES_KEYS[m]);
@@ -3592,7 +3628,13 @@
             document.getElementById('boletim-aluno-detalhes').textContent = `Matrícula: ${aluno.matricula} • Turma: ${aluno.turma} • Situação: ${aluno.situacao}`;
             document.getElementById('boletim-ano-badge').textContent = `Ano Letivo: ${aluno.anoLetivo || db.anoAtual}`;
 
-            const disciplinas = db.disciplinas.filter(d => d.turma === aluno.turma && String(d.anoLetivo || '2026') === String(aluno.anoLetivo || db.anoAtual));
+            const disciplinas = db.disciplinas
+                .filter(d => d.turma === aluno.turma && String(d.anoLetivo || '2026') === String(aluno.anoLetivo || db.anoAtual))
+                .sort((a, b) => {
+                    const anoA = parseInt(a.anoCurso || (a.turma && a.turma.startsWith('2') ? 2 : a.turma && a.turma.startsWith('3') ? 3 : 1)) || 1;
+                    const anoB = parseInt(b.anoCurso || (b.turma && b.turma.startsWith('2') ? 2 : b.turma && b.turma.startsWith('3') ? 3 : 1)) || 1;
+                    return anoA - anoB;
+                });
             tbody.innerHTML = disciplinas.length > 0
                 ? disciplinas.map(d => {
                     const prof = db.professores.find(p => p.id === d.professorId);
@@ -4240,9 +4282,6 @@
             const selProf = document.getElementById('disc-professor');
             selProf.innerHTML = `<option value="">-- Selecione o Docente --</option>` + db.professores.map(p => `<option value="${p.id}">${p.nome}</option>`).join('');
             renderizarCaixaSelecaoDisciplinas('');
-            document.getElementById('disc-nome').addEventListener('input', (ev) => {
-                renderizarCaixaSelecaoDisciplinas(ev.target.value);
-            }, { once: true });
             document.getElementById('modal-disciplina').classList.remove('hidden');
         }
 
@@ -4266,9 +4305,6 @@
             selProf.value = d.professorId || '';
 
             renderizarCaixaSelecaoDisciplinas(d.nome || '');
-            document.getElementById('disc-nome').addEventListener('input', (ev) => {
-                renderizarCaixaSelecaoDisciplinas(ev.target.value);
-            }, { once: true });
             document.getElementById('modal-disciplina').classList.remove('hidden');
         }
 

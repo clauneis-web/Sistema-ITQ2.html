@@ -1318,6 +1318,173 @@
                     <div id="lista-avaliacoes-ead" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
                 </section>
 
+                <!-- VIEW: ENVIAR / GERENCIAR AVISOS (PROFESSOR) -->
+                <section id="view-avisos_professor" class="hidden space-y-6 fade-in">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                            <div class="bg-blue-950 px-6 py-4 text-white flex items-center justify-between gap-2">
+                                <div>
+                                    <h3 id="aviso-prof-form-titulo" class="text-sm font-extrabold uppercase tracking-wide flex items-center gap-2">
+                                        <i data-lucide="send" class="w-4 h-4 text-amber-400"></i> Enviar / Gerenciar Avisos
+                                    </h3>
+                                    <p class="text-[11px] text-blue-200 mt-0.5">Comunicação acadêmica separada de mensalidades e bloqueios</p>
+                                </div>
+                                <button type="button" id="btn-cancelar-edicao-aviso" onclick="cancelarEdicaoAvisoProfessor()" class="hidden px-2.5 py-1 bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold rounded-lg cursor-pointer">
+                                    Cancelar Edição
+                                </button>
+                            </div>
+
+                            <form id="form-aviso-professor" class="p-6 space-y-4">
+                                <input type="hidden" id="aviso-edit-id">
+
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Título / Assunto *</label>
+                                    <input type="text" id="aviso-titulo" required placeholder="Ex: Entrega da atividade de Hermenêutica" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-blue-800 outline-none">
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Categoria *</label>
+                                        <select id="aviso-categoria" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-800 focus:ring-2 focus:ring-blue-800 outline-none">
+                                            <option value="Aula">Aula</option>
+                                            <option value="Atividade">Atividade</option>
+                                            <option value="Prova">Prova</option>
+                                            <option value="Lembrete">Lembrete</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Urgência *</label>
+                                        <select id="aviso-urgencia" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-800 focus:ring-2 focus:ring-blue-800 outline-none">
+                                            <option value="Normal">Normal</option>
+                                            <option value="Importante">Importante</option>
+                                            <option value="Urgente">Urgente</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Destinatário *</label>
+                                    <select id="aviso-tipo-destinatario" onchange="atualizarCamposDestinatarioAviso()" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-800 focus:ring-2 focus:ring-blue-800 outline-none">
+                                        <option value="turma_completa">Toda a turma</option>
+                                        <option value="grupo">Grupo específico</option>
+                                        <option value="aluno_individual">Aluno individual</option>
+                                    </select>
+                                </div>
+
+                                <div id="box-dest-turma">
+                                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Selecione a Turma *</label>
+                                    <select id="aviso-turma" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-800">
+                                        <option value="1º Ano - Presencial">1º Ano - Presencial</option>
+                                        <option value="1º Ano - EAD">1º Ano - EAD</option>
+                                        <option value="2º Ano - Presencial">2º Ano - Presencial</option>
+                                        <option value="2º Ano - EAD">2º Ano - EAD</option>
+                                        <option value="3º Ano - Presencial">3º Ano - Presencial</option>
+                                        <option value="3º Ano - EAD">3º Ano - EAD</option>
+                                    </select>
+                                </div>
+
+                                <div id="box-dest-grupo" class="hidden">
+                                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Selecione o Grupo Específico *</label>
+                                    <select id="aviso-grupo" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-800">
+                                        <option value="Grupo: Modalidade EAD (Todas as Turmas)">Grupo: Modalidade EAD (Todas as Turmas)</option>
+                                        <option value="Grupo: Modalidade Presencial (Todas as Turmas)">Grupo: Modalidade Presencial (Todas as Turmas)</option>
+                                        <option value="Grupo: 1º Ano (Presencial e EAD)">Grupo: 1º Ano (Presencial e EAD)</option>
+                                        <option value="Grupo: 2º Ano (Presencial e EAD)">Grupo: 2º Ano (Presencial e EAD)</option>
+                                        <option value="Grupo: 3º Ano (Presencial e EAD)">Grupo: 3º Ano (Presencial e EAD)</option>
+                                    </select>
+                                </div>
+
+                                <div id="box-dest-aluno" class="hidden space-y-2.5">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Filtrar por Turma do Aluno</label>
+                                        <select id="aviso-filtro-turma-aluno" onchange="popularSelectAlunosAviso()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-slate-700">
+                                            <option value="todas">Todas as Turmas</option>
+                                            <option value="1º Ano - Presencial">1º Ano - Presencial</option>
+                                            <option value="1º Ano - EAD">1º Ano - EAD</option>
+                                            <option value="2º Ano - Presencial">2º Ano - Presencial</option>
+                                            <option value="2º Ano - EAD">2º Ano - EAD</option>
+                                            <option value="3º Ano - Presencial">3º Ano - Presencial</option>
+                                            <option value="3º Ano - EAD">3º Ano - EAD</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Selecione o Aluno *</label>
+                                        <select id="aviso-aluno-id" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-800"></select>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Mensagem Completa *</label>
+                                    <textarea id="aviso-mensagem" rows="5" required placeholder="Escreva os detalhes da aula, atividade, prova ou lembrete..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-800 outline-none"></textarea>
+                                </div>
+
+                                <button type="submit" id="btn-submit-aviso-prof" class="w-full py-3 bg-blue-800 hover:bg-blue-900 text-white text-xs font-extrabold uppercase tracking-wide rounded-xl shadow-sm flex items-center justify-center gap-2 transition-colors cursor-pointer">
+                                    <i data-lucide="megaphone" class="w-4 h-4"></i> Publicar Aviso
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                            <div class="px-6 py-4 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3">
+                                <div>
+                                    <h3 class="text-sm font-extrabold uppercase tracking-wide flex items-center gap-2">
+                                        <i data-lucide="list-checks" class="w-4 h-4 text-amber-400"></i> Avisos Enviados
+                                    </h3>
+                                    <p class="text-[11px] text-slate-300 mt-0.5">Acompanhe, edite ou remova os avisos publicados</p>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <select id="filtro-aviso-prof-categoria" onchange="renderizarAvisosProfessor()" class="px-3 py-1.5 bg-slate-800 border border-slate-700 text-white rounded-lg text-xs font-bold outline-none">
+                                        <option value="todas">Todas Categorias</option>
+                                        <option value="Aula">Aula</option>
+                                        <option value="Atividade">Atividade</option>
+                                        <option value="Prova">Prova</option>
+                                        <option value="Lembrete">Lembrete</option>
+                                    </select>
+                                    <span id="badge-total-avisos-prof" class="px-3 py-1 bg-white/15 rounded-full text-xs font-bold">0 avisos</span>
+                                </div>
+                            </div>
+
+                            <div id="lista-avisos-professor" class="p-6 space-y-3.5 max-h-[720px] overflow-y-auto"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW: CENTRAL DE AVISOS DO PROFESSOR (ALUNO) -->
+                <section id="view-central_avisos_aluno" class="hidden space-y-6 fade-in">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-wrap items-center justify-between gap-4">
+                        <div class="space-y-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-2.5 py-0.5 bg-blue-100 text-blue-900 text-[10px] font-extrabold rounded-full uppercase">Escopo Privado do Estudante</span>
+                                <span id="aluno-avisos-badge-nao-lidos" class="px-2.5 py-0.5 bg-amber-100 text-amber-900 text-[10px] font-extrabold rounded-full">0 não lido(s)</span>
+                            </div>
+                            <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2 pt-1">
+                                <i data-lucide="bell-ring" class="w-5 h-5 text-blue-800"></i> Central de Avisos do Professor
+                            </h3>
+                            <p class="text-xs text-slate-500">Exibição exclusiva dos avisos enviados para o seu perfil, seu grupo ou sua turma. Mensalidades e bloqueios ficam separados em suas respectivas áreas.</p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="filtro-aviso-aluno-status" onchange="renderizarCentralAvisosAluno()" class="px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-700 outline-none">
+                                <option value="todos">Todos os Avisos</option>
+                                <option value="nao_lidos">Não Lidos (Novos)</option>
+                                <option value="lidos">Lidos</option>
+                            </select>
+                            <select id="filtro-aviso-aluno-categoria" onchange="renderizarCentralAvisosAluno()" class="px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-700 outline-none">
+                                <option value="todas">Todas Categorias</option>
+                                <option value="Aula">Aula</option>
+                                <option value="Atividade">Atividade</option>
+                                <option value="Prova">Prova</option>
+                                <option value="Lembrete">Lembrete</option>
+                            </select>
+                            <button type="button" onclick="marcarTodosAvisosAlunoComoLidos()" class="px-3.5 py-2 bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold rounded-xl shadow-sm flex items-center gap-1.5 cursor-pointer">
+                                <i data-lucide="check-check" class="w-3.5 h-3.5"></i> Marcar Todos Lidos
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="lista-central-avisos-aluno" class="space-y-4"></div>
+                </section>
+
                 <!-- VIEW: PAINEL DE SEGURANÇA E ACESSOS TI (EXCLUSIVO ADMIN_TI) -->
                 <section id="view-ti" class="hidden space-y-6 fade-in">
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -1849,7 +2016,9 @@
             logsAcesso: [],
             senhasAdmin: {},
             fotosPerfil: {},
-            avaliacoesEad: []
+            avaliacoesEad: [],
+            avisosProfessor: [],
+            avisosLidosPorAluno: {}
         };
         let usuarioLogado = null;
         let tipoCardAtivo = null;
@@ -2242,6 +2411,12 @@
             if (Array.isArray(dadosNuvem.logsAcesso) && dadosNuvem.logsAcesso.length > 0) {
                 db.logsAcesso = dadosNuvem.logsAcesso;
             }
+            if (Array.isArray(dadosNuvem.avisosProfessor)) {
+                db.avisosProfessor = dadosNuvem.avisosProfessor;
+            }
+            if (dadosNuvem.avisosLidosPorAluno && typeof dadosNuvem.avisosLidosPorAluno === 'object') {
+                db.avisosLidosPorAluno = { ...db.avisosLidosPorAluno, ...dadosNuvem.avisosLidosPorAluno };
+            }
             if (dadosNuvem.senhasAdmin && typeof dadosNuvem.senhasAdmin === 'object') {
                 db.senhasAdmin = { ...db.senhasAdmin, ...dadosNuvem.senhasAdmin };
             }
@@ -2370,6 +2545,8 @@
                     if (!db.senhasAdmin || typeof db.senhasAdmin !== 'object') db.senhasAdmin = {};
                     if (!db.fotosPerfil || typeof db.fotosPerfil !== 'object') db.fotosPerfil = {};
                     if (!Array.isArray(db.avaliacoesEad)) db.avaliacoesEad = [];
+                    if (!Array.isArray(db.avisosProfessor)) db.avisosProfessor = [];
+                    if (!db.avisosLidosPorAluno || typeof db.avisosLidosPorAluno !== 'object') db.avisosLidosPorAluno = {};
                     sincronizarDisciplinasPresencialEEad(db.anoAtual);
                     salvarDadosLocais();
                 } catch (e) {}
@@ -2843,6 +3020,7 @@
                 itensMenu = [
                     { id: 'dashboard', label: 'Minhas Disciplinas', icon: 'book-marked' },
                     { id: 'diario', label: 'Diário & Notas', icon: 'clipboard-check' },
+                    { id: 'avisos_professor', label: 'Enviar / Gerenciar avisos', icon: 'megaphone' },
                     { id: 'avaliacoes_ead', label: 'Avaliações EAD (Forms)', icon: 'file-check-2' },
                     { id: 'boletim', label: 'Consultar Boletins', icon: 'file-spreadsheet' }
                 ];
@@ -2851,6 +3029,7 @@
                 const ehAlunoEad = !!(alunoAtual && String(alunoAtual.turma || '').includes('EAD'));
                 itensMenu = [
                     { id: 'dashboard', label: 'Meu Painel & Notas', icon: 'graduation-cap' },
+                    { id: 'central_avisos_aluno', label: 'Central de avisos do professor', icon: 'bell-ring' },
                     ...(ehAlunoEad ? [{ id: 'avaliacoes_ead', label: 'Avaliações EAD (Forms)', icon: 'file-check-2' }] : []),
                     { id: 'boletim', label: 'Boletim Detalhado', icon: 'file-spreadsheet' },
                     { id: 'carteirinha', label: 'Minha Carteira Digital', icon: 'id-card' }
@@ -2865,12 +3044,15 @@
             `).join('');
 
             lucide.createIcons();
+            if (isAluno) atualizarBadgeMenuAvisosAluno();
             navegarPara('dashboard');
         }
 
         function navegarPara(viewId) {
             if (viewId === 'ti' && usuarioLogado.role !== 'admin_ti') return;
             if (viewId === 'equipe_gestao' && !['diretor', 'secretario', 'coordenador', 'admin_ti'].includes(usuarioLogado.role)) return;
+            if (viewId === 'avisos_professor' && usuarioLogado.role !== 'professor') return;
+            if (viewId === 'central_avisos_aluno' && usuarioLogado.role !== 'aluno') return;
 
             document.querySelectorAll('main section').forEach(sec => sec.classList.add('hidden'));
             const target = document.getElementById(`view-${viewId}`);
@@ -2896,6 +3078,8 @@
                 historico: 'Histórico Escolar Oficial (A4)',
                 relacao: 'Relação de Alunos por Ano Letivo',
                 financeiro: 'Ficha Financeira Anual e Controle de Mensalidades',
+                avisos_professor: 'Enviar / Gerenciar Avisos aos Alunos',
+                central_avisos_aluno: 'Central de Avisos do Professor',
                 avaliacoes_ead: 'Avaliações EAD (Google Forms)',
                 docentes: 'Grade Curricular (1º–3º Ano • Presencial / EAD) & Docentes',
                 ti: 'Auditoria de Acessos e Segurança TI'
@@ -2914,6 +3098,11 @@
                 document.getElementById('financeiro-valor-padrao').value = (parseFloat(db.valorMensalidadePadrao) || 80).toFixed(2);
                 popularSelectAlunos('financeiro-select-aluno', renderizarFinanceiro);
             }
+            if (viewId === 'avisos_professor') {
+                atualizarCamposDestinatarioAviso();
+                renderizarAvisosProfessor();
+            }
+            if (viewId === 'central_avisos_aluno') renderizarCentralAvisosAluno();
             if (viewId === 'avaliacoes_ead') renderizarAvaliacoesEad();
             if (viewId === 'docentes') renderizarDocentesEGrade();
             if (viewId === 'ti') {
@@ -5347,6 +5536,455 @@
             document.getElementById('ti-reset-nova-senha').value = '';
             alert('Senha atualizada com sucesso e salva na nuvem!');
         });
+
+        /* ================= AVISOS DO PROFESSOR & CENTRAL DE AVISOS DO ALUNO ================= */
+        function garantirEstruturaAvisos() {
+            if (!Array.isArray(db.avisosProfessor)) db.avisosProfessor = [];
+            if (!db.avisosLidosPorAluno || typeof db.avisosLidosPorAluno !== 'object') {
+                db.avisosLidosPorAluno = {};
+            }
+        }
+
+        function obterBadgeContadorAvisosNaoLidosAluno(alunoObj) {
+            garantirEstruturaAvisos();
+            if (!alunoObj) return 0;
+            const avisosVisiveis = obterAvisosVisiveisParaAluno(alunoObj);
+            const lidos = Array.isArray(db.avisosLidosPorAluno[alunoObj.id]) ? db.avisosLidosPorAluno[alunoObj.id] : [];
+            return avisosVisiveis.filter(av => !lidos.includes(av.id)).length;
+        }
+
+        function atualizarBadgeMenuAvisosAluno() {
+            if (!usuarioLogado || usuarioLogado.role !== 'aluno') return;
+            const aluno = db.alunos.find(a => a.id === usuarioLogado.id);
+            const naoLidos = obterBadgeContadorAvisosNaoLidosAluno(aluno);
+            const navBtn = document.querySelector('.nav-btn[data-nav="central_avisos_aluno"]');
+            if (!navBtn) return;
+
+            let badge = navBtn.querySelector('.aviso-menu-badge');
+            if (naoLidos > 0) {
+                if (!badge) {
+                    badge = document.createElement('span');
+                    badge.className = 'aviso-menu-badge mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400 text-slate-950';
+                    navBtn.appendChild(badge);
+                }
+                badge.textContent = `${naoLidos} novo(s)`;
+            } else if (badge) {
+                badge.remove();
+            }
+        }
+
+        function atualizarCamposDestinatarioAviso() {
+            const tipoEl = document.getElementById('aviso-tipo-destinatario');
+            if (!tipoEl) return;
+            const tipo = tipoEl.value;
+            document.getElementById('box-dest-turma').classList.toggle('hidden', tipo !== 'turma_completa');
+            document.getElementById('box-dest-grupo').classList.toggle('hidden', tipo !== 'grupo');
+            document.getElementById('box-dest-aluno').classList.toggle('hidden', tipo !== 'aluno_individual');
+
+            if (tipo === 'aluno_individual') {
+                popularSelectAlunosAviso();
+            }
+        }
+
+        function popularSelectAlunosAviso(selecionadoId = '') {
+            const filtroTurma = document.getElementById('aviso-filtro-turma-aluno').value;
+            const selAluno = document.getElementById('aviso-aluno-id');
+            const alunosAno = db.alunos.filter(a => String(a.anoLetivo || '2026') === String(db.anoAtual));
+            const filtrados = alunosAno.filter(a => filtroTurma === 'todas' || a.turma === filtroTurma);
+
+            if (filtrados.length === 0) {
+                selAluno.innerHTML = `<option value="">Nenhum aluno encontrado</option>`;
+                return;
+            }
+
+            selAluno.innerHTML = filtrados.map(a =>
+                `<option value="${a.id}">${a.matricula} — ${obterPrimeiroNomeUsuario(a)} (${a.nome}) • ${a.turma}</option>`
+            ).join('');
+
+            if (selecionadoId && filtrados.some(a => a.id === selecionadoId)) {
+                selAluno.value = selecionadoId;
+            }
+        }
+
+        function cancelarEdicaoAvisoProfessor() {
+            document.getElementById('form-aviso-professor').reset();
+            document.getElementById('aviso-edit-id').value = '';
+            document.getElementById('aviso-prof-form-titulo').innerHTML = `<i data-lucide="send" class="w-4 h-4 text-amber-400"></i> Enviar / Gerenciar Avisos`;
+            document.getElementById('btn-submit-aviso-prof').innerHTML = `<i data-lucide="megaphone" class="w-4 h-4"></i> Publicar Aviso`;
+            document.getElementById('btn-cancelar-edicao-aviso').classList.add('hidden');
+            atualizarCamposDestinatarioAviso();
+            lucide.createIcons();
+        }
+
+        document.getElementById('form-aviso-professor').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!usuarioLogado || usuarioLogado.role !== 'professor') return;
+            garantirEstruturaAvisos();
+
+            const editId = document.getElementById('aviso-edit-id').value.trim();
+            const titulo = document.getElementById('aviso-titulo').value.trim();
+            const mensagem = document.getElementById('aviso-mensagem').value.trim();
+            const categoria = document.getElementById('aviso-categoria').value;
+            const urgencia = document.getElementById('aviso-urgencia').value;
+            const tipoDestinatario = document.getElementById('aviso-tipo-destinatario').value;
+            const turma = document.getElementById('aviso-turma').value;
+            const grupo = document.getElementById('aviso-grupo').value;
+            const alunoId = document.getElementById('aviso-aluno-id').value;
+
+            if (tipoDestinatario === 'aluno_individual' && !alunoId) {
+                alert('Selecione o aluno destinatário.');
+                return;
+            }
+
+            const agora = new Date();
+            const dataHoraFormatada = agora.toLocaleString('pt-BR');
+            const anterior = editId ? db.avisosProfessor.find(x => x.id === editId) : null;
+            const alunoObj = tipoDestinatario === 'aluno_individual' ? db.alunos.find(a => a.id === alunoId) : null;
+
+            const avisoObj = {
+                id: editId || `av_${Date.now()}`,
+                titulo,
+                mensagem,
+                categoria,
+                urgencia,
+                tipoDestinatario,
+                turma: tipoDestinatario === 'turma_completa' ? turma : (alunoObj ? alunoObj.turma : ''),
+                grupo: tipoDestinatario === 'grupo' ? grupo : '',
+                alunoId: tipoDestinatario === 'aluno_individual' ? alunoId : '',
+                alunoNome: alunoObj ? `${obterPrimeiroNomeUsuario(alunoObj)} (${alunoObj.nome})` : '',
+                professorId: anterior ? anterior.professorId : usuarioLogado.id,
+                professorNome: anterior ? anterior.professorNome : `${obterPrimeiroNomeUsuario(usuarioLogado)} (${usuarioLogado.nome})`,
+                anoLetivo: anterior ? (anterior.anoLetivo || db.anoAtual) : db.anoAtual,
+                criadoEm: anterior ? anterior.criadoEm : agora.toISOString(),
+                atualizadoEm: editId ? agora.toISOString() : null,
+                dataHoraFormatada: anterior ? `${anterior.dataHoraFormatada || dataHoraFormatada}${editId ? ' (editado)' : ''}` : dataHoraFormatada
+            };
+
+            if (editId && anterior) {
+                const idx = db.avisosProfessor.findIndex(x => x.id === editId);
+                db.avisosProfessor[idx] = avisoObj;
+            } else {
+                db.avisosProfessor.unshift(avisoObj);
+            }
+
+            await salvarNaNuvem();
+            cancelarEdicaoAvisoProfessor();
+            renderizarAvisosProfessor();
+        });
+
+        function editarAvisoProfessor(id) {
+            garantirEstruturaAvisos();
+            const av = db.avisosProfessor.find(x => x.id === id);
+            if (!av) return;
+
+            if (usuarioLogado.role === 'professor' && av.professorId && av.professorId !== usuarioLogado.id) {
+                alert('Você só pode editar avisos publicados por você.');
+                return;
+            }
+
+            document.getElementById('aviso-edit-id').value = av.id;
+            document.getElementById('aviso-titulo').value = av.titulo || '';
+            document.getElementById('aviso-categoria').value = av.categoria || 'Lembrete';
+            document.getElementById('aviso-urgencia').value = av.urgencia || 'Normal';
+            document.getElementById('aviso-tipo-destinatario').value = av.tipoDestinatario || 'turma_completa';
+            atualizarCamposDestinatarioAviso();
+
+            if ((av.tipoDestinatario || 'turma_completa') === 'turma_completa') {
+                document.getElementById('aviso-turma').value = av.turma || '1º Ano - Presencial';
+            } else if (av.tipoDestinatario === 'grupo') {
+                document.getElementById('aviso-grupo').value = av.grupo || 'Grupo: Modalidade EAD (Todas as Turmas)';
+            } else if (av.tipoDestinatario === 'aluno_individual') {
+                const alunoAlvo = db.alunos.find(a => a.id === av.alunoId);
+                if (alunoAlvo) {
+                    document.getElementById('aviso-filtro-turma-aluno').value = alunoAlvo.turma;
+                }
+                popularSelectAlunosAviso(av.alunoId || '');
+            }
+
+            document.getElementById('aviso-mensagem').value = av.mensagem || '';
+            document.getElementById('aviso-prof-form-titulo').innerHTML = `<i data-lucide="edit-2" class="w-4 h-4 text-amber-400"></i> Editar Aviso Publicado`;
+            document.getElementById('btn-submit-aviso-prof').innerHTML = `<i data-lucide="save" class="w-4 h-4"></i> Salvar Alterações`;
+            document.getElementById('btn-cancelar-edicao-aviso').classList.remove('hidden');
+            lucide.createIcons();
+            document.getElementById('form-aviso-professor').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        async function excluirAvisoProfessor(id) {
+            garantirEstruturaAvisos();
+            const av = db.avisosProfessor.find(x => x.id === id);
+            if (!av) return;
+            if (usuarioLogado.role === 'professor' && av.professorId && av.professorId !== usuarioLogado.id) {
+                alert('Você só pode remover avisos publicados por você.');
+                return;
+            }
+            if (!confirm('Deseja realmente remover este aviso?')) return;
+
+            db.avisosProfessor = db.avisosProfessor.filter(x => x.id !== id);
+            Object.keys(db.avisosLidosPorAluno || {}).forEach(aluId => {
+                if (Array.isArray(db.avisosLidosPorAluno[aluId])) {
+                    db.avisosLidosPorAluno[aluId] = db.avisosLidosPorAluno[aluId].filter(itemId => itemId !== id);
+                }
+            });
+
+            if (document.getElementById('aviso-edit-id').value === id) {
+                cancelarEdicaoAvisoProfessor();
+            }
+
+            await salvarNaNuvem();
+            renderizarAvisosProfessor();
+        }
+
+        function descreverDestinatarioAviso(av) {
+            if (av.tipoDestinatario === 'aluno_individual') {
+                const al = db.alunos.find(a => a.id === av.alunoId);
+                const nomeAl = al ? `${obterPrimeiroNomeUsuario(al)} (${al.nome})` : (av.alunoNome || 'Estudante');
+                return `Aluno individual: ${nomeAl}${al ? ` • ${al.turma}` : ''}`;
+            }
+            if (av.tipoDestinatario === 'grupo') {
+                return av.grupo || 'Grupo específico';
+            }
+            return `Toda a turma: ${av.turma || 'Turma não informada'}`;
+        }
+
+        function obterEstiloUrgencia(urgencia) {
+            if (urgencia === 'Urgente') return 'bg-rose-100 text-rose-800 border-rose-300';
+            if (urgencia === 'Importante') return 'bg-amber-100 text-amber-900 border-amber-300';
+            return 'bg-slate-100 text-slate-700 border-slate-300';
+        }
+
+        function obterEstiloCategoria(categoria) {
+            const mapa = {
+                'Aula': 'bg-blue-100 text-blue-900',
+                'Atividade': 'bg-indigo-100 text-indigo-900',
+                'Prova': 'bg-purple-100 text-purple-900',
+                'Lembrete': 'bg-emerald-100 text-emerald-900'
+            };
+            return mapa[categoria] || 'bg-blue-100 text-blue-900';
+        }
+
+        function renderizarAvisosProfessor() {
+            garantirEstruturaAvisos();
+            const listaEl = document.getElementById('lista-avisos-professor');
+            const filtroCat = document.getElementById('filtro-aviso-prof-categoria') ? document.getElementById('filtro-aviso-prof-categoria').value : 'todas';
+            const badgeTotal = document.getElementById('badge-total-avisos-prof');
+            if (!listaEl) return;
+
+            const isProf = usuarioLogado && usuarioLogado.role === 'professor';
+            const baseAvisos = db.avisosProfessor.filter(av => {
+                if (String(av.anoLetivo || '2026') !== String(db.anoAtual)) return false;
+                if (isProf && av.professorId && av.professorId !== usuarioLogado.id) return false;
+                return filtroCat === 'todas' || av.categoria === filtroCat;
+            });
+
+            if (badgeTotal) badgeTotal.textContent = `${baseAvisos.length} aviso(s)`;
+
+            if (baseAvisos.length === 0) {
+                listaEl.innerHTML = `<div class="text-center py-10 text-xs text-slate-400">Nenhum aviso publicado para este filtro no ano letivo ${db.anoAtual}.</div>`;
+                lucide.createIcons();
+                return;
+            }
+
+            listaEl.innerHTML = baseAvisos.map(av => {
+                const dataFmt = av.dataHoraFormatada || (av.criadoEm ? new Date(av.criadoEm).toLocaleString('pt-BR') : '-');
+                const destLabel = descreverDestinatarioAviso(av);
+                const urgClass = obterEstiloUrgencia(av.urgencia || 'Normal');
+                const catClass = obterEstiloCategoria(av.categoria || 'Lembrete');
+
+                return `
+                    <div class="p-4 rounded-xl border ${av.urgencia === 'Urgente' ? 'border-rose-200 bg-rose-50/20' : 'border-slate-200 bg-slate-50'} space-y-2.5">
+                        <div class="flex flex-wrap items-start justify-between gap-2">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${catClass}">${av.categoria || 'Lembrete'}</span>
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase border ${urgClass}">${av.urgencia || 'Normal'}</span>
+                                <span class="text-[11px] font-mono text-slate-500">${dataFmt}</span>
+                            </div>
+                            <div class="flex items-center gap-1">
+                                <button type="button" onclick="editarAvisoProfessor('${av.id}')" title="Editar aviso" class="p-1.5 text-blue-700 hover:bg-blue-100 rounded-lg cursor-pointer">
+                                    <i data-lucide="edit-2" class="w-4 h-4"></i>
+                                </button>
+                                <button type="button" onclick="excluirAvisoProfessor('${av.id}')" title="Remover aviso" class="p-1.5 text-rose-700 hover:bg-rose-100 rounded-lg cursor-pointer">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="text-sm font-extrabold text-slate-900 break-words">${av.titulo}</h4>
+                            <p class="text-[11px] font-bold text-blue-900 mt-0.5 break-words">Destinatário: ${destLabel}</p>
+                        </div>
+
+                        <p class="text-xs text-slate-700 whitespace-pre-line leading-relaxed bg-white p-3 rounded-lg border border-slate-200/80">${av.mensagem}</p>
+
+                        <div class="text-[11px] text-slate-500 flex items-center justify-between pt-0.5">
+                            <span>Publicado por: <strong class="text-slate-700">${av.professorNome || 'Docente ITQ'}</strong></span>
+                            <span>Ano: ${av.anoLetivo || db.anoAtual}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function avisoPertenceAoAluno(av, aluno) {
+            if (!av || !aluno) return false;
+            const anoAviso = String(av.anoLetivo || '2026');
+            const anoAluno = String(aluno.anoLetivo || db.anoAtual || '2026');
+            if (anoAviso !== anoAluno) return false;
+
+            const tipo = av.tipoDestinatario || 'turma_completa';
+            if (tipo === 'aluno_individual') {
+                return String(av.alunoId || '') === String(aluno.id || '');
+            }
+            if (tipo === 'turma_completa') {
+                return String(av.turma || '').trim() === String(aluno.turma || '').trim();
+            }
+            if (tipo === 'grupo') {
+                const grupo = String(av.grupo || '');
+                const turmaAluno = String(aluno.turma || '');
+                if (grupo.includes('Modalidade EAD')) return turmaAluno.includes('EAD');
+                if (grupo.includes('Modalidade Presencial')) return turmaAluno.includes('Presencial');
+                if (grupo.includes('1º Ano')) return turmaAluno.startsWith('1º Ano');
+                if (grupo.includes('2º Ano')) return turmaAluno.startsWith('2º Ano');
+                if (grupo.includes('3º Ano')) return turmaAluno.startsWith('3º Ano');
+                return false;
+            }
+            return false;
+        }
+
+        function obterAvisosVisiveisParaAluno(aluno) {
+            garantirEstruturaAvisos();
+            if (!aluno) return [];
+            return db.avisosProfessor.filter(av => avisoPertenceAoAluno(av, aluno));
+        }
+
+        function renderizarCentralAvisosAluno() {
+            garantirEstruturaAvisos();
+            const listaEl = document.getElementById('lista-central-avisos-aluno');
+            const badgeNaoLidos = document.getElementById('aluno-avisos-badge-nao-lidos');
+            if (!listaEl || !usuarioLogado || usuarioLogado.role !== 'aluno') return;
+
+            const aluno = db.alunos.find(a => a.id === usuarioLogado.id);
+            if (!aluno) {
+                listaEl.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-400">Cadastro de estudante não localizado.</div>`;
+                return;
+            }
+
+            const avisosAluno = obterAvisosVisiveisParaAluno(aluno);
+            const lidosIds = Array.isArray(db.avisosLidosPorAluno[aluno.id]) ? db.avisosLidosPorAluno[aluno.id] : [];
+            const qtdNaoLidos = avisosAluno.filter(av => !lidosIds.includes(av.id)).length;
+
+            if (badgeNaoLidos) {
+                badgeNaoLidos.textContent = `${qtdNaoLidos} não lido(s)`;
+                badgeNaoLidos.className = qtdNaoLidos > 0
+                    ? 'px-2.5 py-0.5 bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-extrabold rounded-full'
+                    : 'px-2.5 py-0.5 bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-extrabold rounded-full';
+            }
+
+            atualizarBadgeMenuAvisosAluno();
+
+            const filtroStatus = document.getElementById('filtro-aviso-aluno-status') ? document.getElementById('filtro-aviso-aluno-status').value : 'todos';
+            const filtroCat = document.getElementById('filtro-aviso-aluno-categoria') ? document.getElementById('filtro-aviso-aluno-categoria').value : 'todas';
+
+            const filtrados = avisosAluno.filter(av => {
+                const estaLido = lidosIds.includes(av.id);
+                const okStatus = filtroStatus === 'todos' || (filtroStatus === 'nao_lidos' && !estaLido) || (filtroStatus === 'lidos' && estaLido);
+                const okCat = filtroCat === 'todas' || av.categoria === filtroCat;
+                return okStatus && okCat;
+            });
+
+            if (filtrados.length === 0) {
+                listaEl.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-1">
+                        <p class="text-xs font-bold text-slate-600">Nenhum aviso encontrado na sua central para este filtro.</p>
+                        <p class="text-[11px] text-slate-400">Aqui aparecem apenas avisos enviados pelos professores para o seu perfil, grupo ou turma (${aluno.turma}).</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            listaEl.innerHTML = filtrados.map(av => {
+                const estaLido = lidosIds.includes(av.id);
+                const dataFmt = av.dataHoraFormatada || (av.criadoEm ? new Date(av.criadoEm).toLocaleString('pt-BR') : '-');
+                const urgClass = obterEstiloUrgencia(av.urgencia || 'Normal');
+                const catClass = obterEstiloCategoria(av.categoria || 'Lembrete');
+                const escopoTexto = av.tipoDestinatario === 'aluno_individual'
+                    ? 'Direcionado ao seu perfil'
+                    : av.tipoDestinatario === 'grupo'
+                        ? (av.grupo || 'Grupo específico')
+                        : `Turma: ${av.turma}`;
+
+                return `
+                    <div class="bg-white rounded-2xl border-2 ${estaLido ? 'border-slate-200' : 'border-amber-400 shadow-md'} p-5 space-y-3 transition-all">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                ${!estaLido
+                                    ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-amber-400 text-slate-950">Novo • Não lido</span>`
+                                    : `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800">Lido</span>`
+                                }
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${catClass}">${av.categoria || 'Lembrete'}</span>
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase border ${urgClass}">${av.urgencia || 'Normal'}</span>
+                                <span class="text-[11px] font-mono text-slate-500">${dataFmt}</span>
+                            </div>
+
+                            <button type="button" onclick="alternarLeituraAvisoAluno('${av.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors ${estaLido ? 'bg-slate-100 hover:bg-slate-200 text-slate-700' : 'bg-blue-800 hover:bg-blue-900 text-white'}">
+                                <i data-lucide="${estaLido ? 'mail' : 'check'}" class="w-3.5 h-3.5"></i>
+                                <span>${estaLido ? 'Marcar como Não Lido' : 'Marcar como Lido'}</span>
+                            </button>
+                        </div>
+
+                        <div>
+                            <h4 class="text-base font-extrabold text-slate-900 break-words">${av.titulo}</h4>
+                            <p class="text-[11px] font-semibold text-slate-500 mt-0.5">
+                                Professor(a): <strong class="text-slate-700">${av.professorNome || 'Docente ITQ'}</strong> • <span class="text-blue-800 font-bold">${escopoTexto}</span>
+                            </p>
+                        </div>
+
+                        <div class="p-4 rounded-xl ${estaLido ? 'bg-slate-50 border border-slate-200/80' : 'bg-amber-50/40 border border-amber-200/80'} text-xs text-slate-800 whitespace-pre-line leading-relaxed">
+                            ${av.mensagem}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        async function alternarLeituraAvisoAluno(avisoId) {
+            garantirEstruturaAvisos();
+            if (!usuarioLogado || usuarioLogado.role !== 'aluno') return;
+            const alunoId = usuarioLogado.id;
+            if (!Array.isArray(db.avisosLidosPorAluno[alunoId])) {
+                db.avisosLidosPorAluno[alunoId] = [];
+            }
+
+            const idx = db.avisosLidosPorAluno[alunoId].indexOf(avisoId);
+            if (idx !== -1) {
+                db.avisosLidosPorAluno[alunoId].splice(idx, 1);
+            } else {
+                db.avisosLidosPorAluno[alunoId].push(avisoId);
+            }
+
+            await salvarNaNuvem();
+            renderizarCentralAvisosAluno();
+        }
+
+        async function marcarTodosAvisosAlunoComoLidos() {
+            garantirEstruturaAvisos();
+            if (!usuarioLogado || usuarioLogado.role !== 'aluno') return;
+            const aluno = db.alunos.find(a => a.id === usuarioLogado.id);
+            if (!aluno) return;
+
+            const visiveisIds = obterAvisosVisiveisParaAluno(aluno).map(av => av.id);
+            db.avisosLidosPorAluno[aluno.id] = Array.from(new Set([
+                ...(Array.isArray(db.avisosLidosPorAluno[aluno.id]) ? db.avisosLidosPorAluno[aluno.id] : []),
+                ...visiveisIds
+            ]));
+
+            await salvarNaNuvem();
+            renderizarCentralAvisosAluno();
+        }
     </script>
 </body>
 </html>

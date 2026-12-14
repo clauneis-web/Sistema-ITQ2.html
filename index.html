@@ -1458,9 +1458,9 @@
                                 <span id="aluno-avisos-badge-nao-lidos" class="px-2.5 py-0.5 bg-amber-100 text-amber-900 text-[10px] font-extrabold rounded-full">0 não lido(s)</span>
                             </div>
                             <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2 pt-1">
-                                <i data-lucide="bell-ring" class="w-5 h-5 text-blue-800"></i> Central de Avisos do Professor
+                                <i data-lucide="bell-ring" class="w-5 h-5 text-blue-800"></i> Central de Avisos (Docentes & Gestão)
                             </h3>
-                            <p class="text-xs text-slate-500">Exibição exclusiva dos avisos enviados para o seu perfil, seu grupo ou sua turma. Mensalidades e bloqueios ficam separados em suas respectivas áreas.</p>
+                            <p class="text-xs text-slate-500">Exibição exclusiva dos avisos enviados pelos professores e comunicados oficiais da Diretoria, Secretaria, Coordenação e TI direcionados a você.</p>
                         </div>
 
                         <div class="flex flex-wrap items-center gap-2">
@@ -1483,6 +1483,187 @@
                     </div>
 
                     <div id="lista-central-avisos-aluno" class="space-y-4"></div>
+                </section>
+
+                <!-- VIEW: ENVIAR / GERENCIAR AVISOS (GESTÃO: DIRETOR, SECRETÁRIO, COORDENADOR, ADMIN TI) -->
+                <section id="view-avisos_gestao" class="hidden space-y-6 fade-in">
+                    <!-- Banner de Identificação Oficial do Emissor e Exemplos Práticos do Cargo -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-wrap items-center justify-between gap-4">
+                        <div class="space-y-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span id="gestao-aviso-badge-cargo" class="px-2.5 py-0.5 bg-blue-900 text-white text-[10px] font-extrabold rounded-full uppercase">Gestão Institucional</span>
+                                <span id="gestao-aviso-autor-identificacao" class="text-xs font-bold text-slate-700">Autores oficiais registrados automaticamente</span>
+                            </div>
+                            <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2 pt-0.5">
+                                <i data-lucide="megaphone" class="w-5 h-5 text-blue-800"></i> Central Oficial de Avisos e Comunicados da Gestão
+                            </h3>
+                            <p id="gestao-aviso-dica-cargo" class="text-xs text-slate-500">Publique comunicados oficiais com identificação automática de autoria e cargo para Administradores, Professores, Alunos ou Todos.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="aplicarModeloRapidoAvisoGestao()" class="px-3.5 py-2 bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-extrabold rounded-xl flex items-center gap-1.5 cursor-pointer transition-colors">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Preencher Modelo do Meu Cargo
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                        <!-- Formulário de Publicação / Edição da Gestão -->
+                        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                            <div class="bg-slate-900 px-6 py-4 text-white flex items-center justify-between gap-2">
+                                <div>
+                                    <h3 id="aviso-gestao-form-titulo" class="text-sm font-extrabold uppercase tracking-wide flex items-center gap-2">
+                                        <i data-lucide="send" class="w-4 h-4 text-amber-400"></i> Novo Comunicado Oficial
+                                    </h3>
+                                    <p class="text-[11px] text-slate-300 mt-0.5">Assinatura institucional vinculada ao seu nome e cargo</p>
+                                </div>
+                                <button type="button" id="btn-cancelar-edicao-aviso-gestao" onclick="cancelarEdicaoAvisoGestao()" class="hidden px-2.5 py-1 bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold rounded-lg cursor-pointer">
+                                    Cancelar Edição
+                                </button>
+                            </div>
+
+                            <form id="form-aviso-gestao" class="p-6 space-y-4">
+                                <input type="hidden" id="aviso-gestao-edit-id">
+
+                                <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-950 flex items-center justify-between gap-2">
+                                    <div>
+                                        <span class="text-[10px] font-extrabold uppercase text-blue-700 block">Autoria e Cargo Registrados</span>
+                                        <strong id="aviso-gestao-preview-autor" class="font-extrabold">--</strong>
+                                    </div>
+                                    <i data-lucide="badge-check" class="w-5 h-5 text-blue-800 shrink-0"></i>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Título / Assunto do Comunicado *</label>
+                                    <input type="text" id="aviso-gestao-titulo" required placeholder="Ex: Reunião Geral do Corpo Docente / Manutenção Programada" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-blue-800 outline-none">
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Categoria Institucional *</label>
+                                        <select id="aviso-gestao-categoria" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-800 focus:ring-2 focus:ring-blue-800 outline-none">
+                                            <option value="Diretoria / Institucional">Diretoria / Institucional</option>
+                                            <option value="Secretaria / Documentação">Secretaria / Documentação</option>
+                                            <option value="Coordenação / Pedagógico">Coordenação / Pedagógico</option>
+                                            <option value="TI / Sistema e Acesso">TI / Sistema e Acesso</option>
+                                            <option value="Calendário / Eventos">Calendário / Eventos</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Prioridade / Urgência *</label>
+                                        <select id="aviso-gestao-urgencia" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-800 focus:ring-2 focus:ring-blue-800 outline-none">
+                                            <option value="Normal">Normal</option>
+                                            <option value="Importante">Importante</option>
+                                            <option value="Alta Prioridade">Alta Prioridade</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- Público-alvo selecionável por envio (combinando grupos conforme necessidade) -->
+                                <div class="space-y-2">
+                                    <div class="flex items-center justify-between">
+                                        <label class="block text-xs font-bold text-slate-700 uppercase">Público-Alvo Selecionável *</label>
+                                        <button type="button" onclick="selecionarTodosPublicosGestao()" class="text-[11px] font-extrabold text-blue-800 hover:underline cursor-pointer">Marcar Todos</button>
+                                    </div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                        <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-300 bg-slate-50 hover:bg-blue-50/60 cursor-pointer text-xs font-bold text-slate-800">
+                                            <input type="checkbox" id="pub-gestao-admins" value="admins" onchange="atualizarOpcoesSubfiltroGestao()" class="w-4 h-4 accent-blue-800 rounded">
+                                            <span>Administradores</span>
+                                        </label>
+                                        <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-300 bg-slate-50 hover:bg-blue-50/60 cursor-pointer text-xs font-bold text-slate-800">
+                                            <input type="checkbox" id="pub-gestao-professores" value="professores" onchange="atualizarOpcoesSubfiltroGestao()" class="w-4 h-4 accent-blue-800 rounded">
+                                            <span>Professores</span>
+                                        </label>
+                                        <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-300 bg-slate-50 hover:bg-blue-50/60 cursor-pointer text-xs font-bold text-slate-800">
+                                            <input type="checkbox" id="pub-gestao-alunos" value="alunos" onchange="atualizarOpcoesSubfiltroGestao()" class="w-4 h-4 accent-blue-800 rounded">
+                                            <span>Alunos</span>
+                                        </label>
+                                    </div>
+                                    <p class="text-[11px] text-slate-500">Combine um ou mais grupos (ex.: apenas Administradores, Professores + Alunos, ou Todos).</p>
+                                </div>
+
+                                <div id="box-gestao-subfiltro-alunos" class="hidden">
+                                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Segmentação de Alunos</label>
+                                    <select id="aviso-gestao-segmento-alunos" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-800">
+                                        <option value="todos_alunos">Todos os Alunos (Presencial e EAD)</option>
+                                        <option value="ead">Somente Alunos EAD</option>
+                                        <option value="presencial">Somente Alunos Presencial</option>
+                                        <option value="1º Ano">Somente 1º Ano (Presencial e EAD)</option>
+                                        <option value="2º Ano">Somente 2º Ano (Presencial e EAD)</option>
+                                        <option value="3º Ano">Somente 3º Ano (Presencial e EAD)</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Mensagem Oficial Completa *</label>
+                                    <textarea id="aviso-gestao-mensagem" rows="5" required placeholder="Redija o comunicado institucional com datas, prazos ou orientações..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-800 outline-none"></textarea>
+                                </div>
+
+                                <button type="submit" id="btn-submit-aviso-gestao" class="w-full py-3 bg-blue-800 hover:bg-blue-900 text-white text-xs font-extrabold uppercase tracking-wide rounded-xl shadow-sm flex items-center justify-center gap-2 transition-colors cursor-pointer">
+                                    <i data-lucide="megaphone" class="w-4 h-4"></i> Publicar Comunicado Oficial
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Mural e Gerenciamento de Avisos da Gestão -->
+                        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                            <div class="px-6 py-4 bg-blue-950 text-white flex flex-wrap items-center justify-between gap-3">
+                                <div>
+                                    <h3 class="text-sm font-extrabold uppercase tracking-wide flex items-center gap-2">
+                                        <i data-lucide="layers" class="w-4 h-4 text-amber-400"></i> Comunicados da Gestão Publicados
+                                    </h3>
+                                    <p class="text-[11px] text-blue-200 mt-0.5">Visualize os avisos oficiais da equipe gestora, filtre por cargo ou público e gerencie seus envios</p>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <select id="filtro-aviso-gestao-cargo" onchange="renderizarAvisosGestao()" class="px-2.5 py-1.5 bg-blue-900 border border-blue-700 text-white rounded-lg text-xs font-bold outline-none">
+                                        <option value="todos">Todos os Cargos</option>
+                                        <option value="diretor">Diretor(a)</option>
+                                        <option value="secretario">Secretário(a)</option>
+                                        <option value="coordenador">Coordenador(a)</option>
+                                        <option value="admin_ti">Administrador TI</option>
+                                    </select>
+                                    <select id="filtro-aviso-gestao-publico" onchange="renderizarAvisosGestao()" class="px-2.5 py-1.5 bg-blue-900 border border-blue-700 text-white rounded-lg text-xs font-bold outline-none">
+                                        <option value="todos">Todos os Públicos</option>
+                                        <option value="admins">Administradores</option>
+                                        <option value="professores">Professores</option>
+                                        <option value="alunos">Alunos</option>
+                                    </select>
+                                    <span id="badge-total-avisos-gestao" class="px-3 py-1 bg-white/15 rounded-full text-xs font-bold">0 aviso(s)</span>
+                                </div>
+                            </div>
+
+                            <div id="lista-avisos-gestao" class="p-6 space-y-3.5 max-h-[760px] overflow-y-auto"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW: COMUNICADOS DA GESTÃO (MURAL SOMENTE LEITURA PARA PROFESSORES) -->
+                <section id="view-comunicados_gestao" class="hidden space-y-6 fade-in">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-wrap items-center justify-between gap-4">
+                        <div class="space-y-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-2.5 py-0.5 bg-indigo-100 text-indigo-900 text-[10px] font-extrabold rounded-full uppercase">Comunicados Oficiais</span>
+                                <span id="prof-gestao-avisos-badge-nao-lidos" class="px-2.5 py-0.5 bg-amber-100 text-amber-900 text-[10px] font-extrabold rounded-full">0 não lido(s)</span>
+                            </div>
+                            <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2 pt-1">
+                                <i data-lucide="landmark" class="w-5 h-5 text-blue-800"></i> Comunicados da Diretoria, Secretaria, Coordenação e TI
+                            </h3>
+                            <p class="text-xs text-slate-500">Avisos institucionais direcionados ao corpo docente com identificação oficial do cargo emissor.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="filtro-mural-gestao-cargo" onchange="renderizarMuralComunicadosGestao()" class="px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-700 outline-none">
+                                <option value="todos">Todos os Cargos</option>
+                                <option value="diretor">Diretor(a)</option>
+                                <option value="secretario">Secretário(a)</option>
+                                <option value="coordenador">Coordenador(a)</option>
+                                <option value="admin_ti">Administrador TI</option>
+                            </select>
+                            <button type="button" onclick="marcarTodosComunicadosGestaoComoLidos()" class="px-3.5 py-2 bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold rounded-xl shadow-sm flex items-center gap-1.5 cursor-pointer">
+                                <i data-lucide="check-check" class="w-3.5 h-3.5"></i> Marcar Todos Lidos
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="lista-mural-comunicados-gestao" class="space-y-4"></div>
                 </section>
 
                 <!-- VIEW: PAINEL DE SEGURANÇA E ACESSOS TI (EXCLUSIVO ADMIN_TI) -->
@@ -2018,7 +2199,9 @@
             fotosPerfil: {},
             avaliacoesEad: [],
             avisosProfessor: [],
-            avisosLidosPorAluno: {}
+            avisosLidosPorAluno: {},
+            avisosGestao: [],
+            avisosGestaoLidos: {}
         };
         let usuarioLogado = null;
         let tipoCardAtivo = null;
@@ -2417,6 +2600,12 @@
             if (dadosNuvem.avisosLidosPorAluno && typeof dadosNuvem.avisosLidosPorAluno === 'object') {
                 db.avisosLidosPorAluno = { ...db.avisosLidosPorAluno, ...dadosNuvem.avisosLidosPorAluno };
             }
+            if (Array.isArray(dadosNuvem.avisosGestao)) {
+                db.avisosGestao = dadosNuvem.avisosGestao;
+            }
+            if (dadosNuvem.avisosGestaoLidos && typeof dadosNuvem.avisosGestaoLidos === 'object') {
+                db.avisosGestaoLidos = { ...db.avisosGestaoLidos, ...dadosNuvem.avisosGestaoLidos };
+            }
             if (dadosNuvem.senhasAdmin && typeof dadosNuvem.senhasAdmin === 'object') {
                 db.senhasAdmin = { ...db.senhasAdmin, ...dadosNuvem.senhasAdmin };
             }
@@ -2547,6 +2736,8 @@
                     if (!Array.isArray(db.avaliacoesEad)) db.avaliacoesEad = [];
                     if (!Array.isArray(db.avisosProfessor)) db.avisosProfessor = [];
                     if (!db.avisosLidosPorAluno || typeof db.avisosLidosPorAluno !== 'object') db.avisosLidosPorAluno = {};
+                    if (!Array.isArray(db.avisosGestao)) db.avisosGestao = [];
+                    if (!db.avisosGestaoLidos || typeof db.avisosGestaoLidos !== 'object') db.avisosGestaoLidos = {};
                     sincronizarDisciplinasPresencialEEad(db.anoAtual);
                     salvarDadosLocais();
                 } catch (e) {}
@@ -2608,6 +2799,13 @@
                     if (!document.getElementById('view-ti').classList.contains('hidden')) {
                         renderizarPainelTI();
                     }
+                    if (document.getElementById('view-avisos_gestao') && !document.getElementById('view-avisos_gestao').classList.contains('hidden')) {
+                        renderizarAvisosGestao();
+                    }
+                    if (document.getElementById('view-comunicados_gestao') && !document.getElementById('view-comunicados_gestao').classList.contains('hidden')) {
+                        renderizarMuralComunicadosGestao();
+                    }
+                    atualizarBadgesMenusAvisos();
                 }
             } catch (e) {
                 console.warn('Erro na sincronização com Google Apps Script:', e);
@@ -3003,6 +3201,7 @@
                 itensMenu = [
                     { id: 'dashboard', label: 'Dashboard Geral', icon: 'layout-dashboard' },
                     { id: 'equipe_gestao', label: 'Diretoria, Sec., Coord. & TI', icon: 'shield-check' },
+                    { id: 'avisos_gestao', label: 'Enviar / Gerenciar Avisos (Gestão)', icon: 'megaphone' },
                     { id: 'alunos', label: 'Alunos & Matrículas', icon: 'users' },
                     { id: 'diario', label: 'Diário & Notas', icon: 'clipboard-check' },
                     { id: 'boletim', label: 'Boletim Escolar', icon: 'file-spreadsheet' },
@@ -3021,6 +3220,7 @@
                     { id: 'dashboard', label: 'Minhas Disciplinas', icon: 'book-marked' },
                     { id: 'diario', label: 'Diário & Notas', icon: 'clipboard-check' },
                     { id: 'avisos_professor', label: 'Enviar / Gerenciar avisos', icon: 'megaphone' },
+                    { id: 'comunicados_gestao', label: 'Comunicados da Gestão', icon: 'landmark' },
                     { id: 'avaliacoes_ead', label: 'Avaliações EAD (Forms)', icon: 'file-check-2' },
                     { id: 'boletim', label: 'Consultar Boletins', icon: 'file-spreadsheet' }
                 ];
@@ -3029,7 +3229,7 @@
                 const ehAlunoEad = !!(alunoAtual && String(alunoAtual.turma || '').includes('EAD'));
                 itensMenu = [
                     { id: 'dashboard', label: 'Meu Painel & Notas', icon: 'graduation-cap' },
-                    { id: 'central_avisos_aluno', label: 'Central de avisos do professor', icon: 'bell-ring' },
+                    { id: 'central_avisos_aluno', label: 'Central de avisos', icon: 'bell-ring' },
                     ...(ehAlunoEad ? [{ id: 'avaliacoes_ead', label: 'Avaliações EAD (Forms)', icon: 'file-check-2' }] : []),
                     { id: 'boletim', label: 'Boletim Detalhado', icon: 'file-spreadsheet' },
                     { id: 'carteirinha', label: 'Minha Carteira Digital', icon: 'id-card' }
@@ -3044,14 +3244,17 @@
             `).join('');
 
             lucide.createIcons();
-            if (isAluno) atualizarBadgeMenuAvisosAluno();
+            atualizarBadgesMenusAvisos();
             navegarPara('dashboard');
         }
 
         function navegarPara(viewId) {
+            const isAdminRole = usuarioLogado && ['diretor', 'secretario', 'coordenador', 'admin_ti'].includes(usuarioLogado.role);
             if (viewId === 'ti' && usuarioLogado.role !== 'admin_ti') return;
-            if (viewId === 'equipe_gestao' && !['diretor', 'secretario', 'coordenador', 'admin_ti'].includes(usuarioLogado.role)) return;
+            if (viewId === 'equipe_gestao' && !isAdminRole) return;
+            if (viewId === 'avisos_gestao' && !isAdminRole) return;
             if (viewId === 'avisos_professor' && usuarioLogado.role !== 'professor') return;
+            if (viewId === 'comunicados_gestao' && usuarioLogado.role !== 'professor') return;
             if (viewId === 'central_avisos_aluno' && usuarioLogado.role !== 'aluno') return;
 
             document.querySelectorAll('main section').forEach(sec => sec.classList.add('hidden'));
@@ -3078,8 +3281,10 @@
                 historico: 'Histórico Escolar Oficial (A4)',
                 relacao: 'Relação de Alunos por Ano Letivo',
                 financeiro: 'Ficha Financeira Anual e Controle de Mensalidades',
+                avisos_gestao: 'Enviar / Gerenciar Avisos (Gestão Institucional)',
+                comunicados_gestao: 'Comunicados Oficiais da Gestão',
                 avisos_professor: 'Enviar / Gerenciar Avisos aos Alunos',
-                central_avisos_aluno: 'Central de Avisos do Professor',
+                central_avisos_aluno: 'Central de Avisos (Docentes & Gestão)',
                 avaliacoes_ead: 'Avaliações EAD (Google Forms)',
                 docentes: 'Grade Curricular (1º–3º Ano • Presencial / EAD) & Docentes',
                 ti: 'Auditoria de Acessos e Segurança TI'
@@ -3097,6 +3302,13 @@
             if (viewId === 'financeiro') {
                 document.getElementById('financeiro-valor-padrao').value = (parseFloat(db.valorMensalidadePadrao) || 80).toFixed(2);
                 popularSelectAlunos('financeiro-select-aluno', renderizarFinanceiro);
+            }
+            if (viewId === 'avisos_gestao') {
+                prepararTelaAvisosGestao();
+                renderizarAvisosGestao();
+            }
+            if (viewId === 'comunicados_gestao') {
+                renderizarMuralComunicadosGestao();
             }
             if (viewId === 'avisos_professor') {
                 atualizarCamposDestinatarioAviso();
@@ -5537,12 +5749,78 @@
             alert('Senha atualizada com sucesso e salva na nuvem!');
         });
 
-        /* ================= AVISOS DO PROFESSOR & CENTRAL DE AVISOS DO ALUNO ================= */
+        /* ================= AVISOS DA GESTÃO (DIRETOR, SECRETÁRIO, COORDENADOR, TI), PROFESSOR & CENTRAL ================= */
+        const ROLES_GESTAO_AVISOS = ['diretor', 'secretario', 'coordenador', 'admin_ti'];
+
+        const INFO_CARGOS_AVISOS_GESTAO = {
+            diretor: {
+                cargoCurto: 'Diretor',
+                cargoCompleto: 'Diretor(a) Geral',
+                badgeClass: 'bg-blue-900 text-white',
+                dica: 'Exemplos de uso: Reuniões de diretoria/corpo docente, diretrizes institucionais, calendário geral e comunicados oficiais de alta prioridade.',
+                exemplo: {
+                    titulo: 'Reunião Geral do Corpo Docente e Diretrizes Institucionais',
+                    categoria: 'Diretoria / Institucional',
+                    urgencia: 'Alta Prioridade',
+                    publicos: ['admins', 'professores'],
+                    mensagem: 'Convocamos todos os integrantes da gestão e o corpo docente para a reunião institucional de alinhamento do calendário acadêmico e metas pedagógicas do período.'
+                }
+            },
+            secretario: {
+                cargoCurto: 'Secretário',
+                cargoCompleto: 'Secretário(a) Acadêmico(a)',
+                badgeClass: 'bg-indigo-900 text-white',
+                dica: 'Exemplos de uso: Pendências documentais/matrícula, prazos de atas/documentos, confirmações administrativas e avisos de secretaria para professores e alunos.',
+                exemplo: {
+                    titulo: 'Prazo para Regularização Documental e Entrega de Atas',
+                    categoria: 'Secretaria / Documentação',
+                    urgencia: 'Importante',
+                    publicos: ['professores', 'alunos'],
+                    mensagem: 'Solicitamos aos docentes a conferência das atas de frequência e aos estudantes com pendência documental o comparecimento ou envio à Secretaria Acadêmica dentro do prazo estabelecido.'
+                }
+            },
+            coordenador: {
+                cargoCurto: 'Coordenador',
+                cargoCompleto: 'Coordenador(a) Pedagógico(a)',
+                badgeClass: 'bg-purple-900 text-white',
+                dica: 'Exemplos de uso: Reuniões pedagógicas, ajustes de aulas/turmas, alinhamento de ementas/avaliações e pendências acadêmicas.',
+                exemplo: {
+                    titulo: 'Alinhamento Pedagógico de Ementas, Avaliações e Cronograma de Aulas',
+                    categoria: 'Coordenação / Pedagógico',
+                    urgencia: 'Importante',
+                    publicos: ['admins', 'professores'],
+                    mensagem: 'Informamos o cronograma de acompanhamento pedagógico para revisão das ementas, datas das avaliações somativas/conclusivas e eventuais ajustes de horário entre turmas.'
+                }
+            },
+            admin_ti: {
+                cargoCurto: 'Administrador TI',
+                cargoCompleto: 'Administrador TI',
+                badgeClass: 'bg-amber-800 text-white',
+                dica: 'Exemplos de uso: Manutenção programada do portal/nuvem, orientações de acesso/login, atualizações do sistema e alertas técnicos para administradores, professores e alunos.',
+                exemplo: {
+                    titulo: 'Manutenção Programada e Atualização de Segurança do Portal Acadêmico',
+                    categoria: 'TI / Sistema e Acesso',
+                    urgencia: 'Alta Prioridade',
+                    publicos: ['admins', 'professores', 'alunos'],
+                    mensagem: 'Informamos que o Portal Acadêmico passará por atualização técnica e sincronização da base em nuvem. Caso precise redefinir sua senha ou atualizar dados de acesso, contate o suporte de TI.'
+                }
+            }
+        };
+
         function garantirEstruturaAvisos() {
             if (!Array.isArray(db.avisosProfessor)) db.avisosProfessor = [];
             if (!db.avisosLidosPorAluno || typeof db.avisosLidosPorAluno !== 'object') {
                 db.avisosLidosPorAluno = {};
             }
+            if (!Array.isArray(db.avisosGestao)) db.avisosGestao = [];
+            if (!db.avisosGestaoLidos || typeof db.avisosGestaoLidos !== 'object') {
+                db.avisosGestaoLidos = {};
+            }
+        }
+
+        function obterChaveLeituraUsuarioAtual() {
+            if (!usuarioLogado) return '';
+            return `${usuarioLogado.role}_${usuarioLogado.id || usuarioLogado.identificador || 'user'}`;
         }
 
         function obterBadgeContadorAvisosNaoLidosAluno(alunoObj) {
@@ -5553,24 +5831,465 @@
             return avisosVisiveis.filter(av => !lidos.includes(av.id)).length;
         }
 
-        function atualizarBadgeMenuAvisosAluno() {
-            if (!usuarioLogado || usuarioLogado.role !== 'aluno') return;
-            const aluno = db.alunos.find(a => a.id === usuarioLogado.id);
-            const naoLidos = obterBadgeContadorAvisosNaoLidosAluno(aluno);
-            const navBtn = document.querySelector('.nav-btn[data-nav="central_avisos_aluno"]');
+        function atualizarBadgeMenuElemento(navId, qtdNaoLidos) {
+            const navBtn = document.querySelector(`.nav-btn[data-nav="${navId}"]`);
             if (!navBtn) return;
-
             let badge = navBtn.querySelector('.aviso-menu-badge');
-            if (naoLidos > 0) {
+            if (qtdNaoLidos > 0) {
                 if (!badge) {
                     badge = document.createElement('span');
                     badge.className = 'aviso-menu-badge mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400 text-slate-950';
                     navBtn.appendChild(badge);
                 }
-                badge.textContent = `${naoLidos} novo(s)`;
+                badge.textContent = `${qtdNaoLidos} novo(s)`;
             } else if (badge) {
                 badge.remove();
             }
+        }
+
+        function atualizarBadgeMenuAvisosAluno() {
+            if (!usuarioLogado || usuarioLogado.role !== 'aluno') return;
+            const aluno = db.alunos.find(a => a.id === usuarioLogado.id);
+            const naoLidos = obterBadgeContadorAvisosNaoLidosAluno(aluno);
+            atualizarBadgeMenuElemento('central_avisos_aluno', naoLidos);
+        }
+
+        function atualizarBadgesMenusAvisos() {
+            if (!usuarioLogado) return;
+            garantirEstruturaAvisos();
+            const chaveLeitura = obterChaveLeituraUsuarioAtual();
+            const lidosGestao = Array.isArray(db.avisosGestaoLidos[chaveLeitura]) ? db.avisosGestaoLidos[chaveLeitura] : [];
+
+            if (ROLES_GESTAO_AVISOS.includes(usuarioLogado.role)) {
+                const visiveisAdmin = db.avisosGestao.filter(av =>
+                    String(av.anoLetivo || '2026') === String(db.anoAtual) &&
+                    Array.isArray(av.publicosAlvo) &&
+                    av.publicosAlvo.includes('admins') &&
+                    av.autorId !== usuarioLogado.id
+                );
+                const naoLidosAdmin = visiveisAdmin.filter(av => !lidosGestao.includes(av.id)).length;
+                atualizarBadgeMenuElemento('avisos_gestao', naoLidosAdmin);
+            } else if (usuarioLogado.role === 'professor') {
+                const visiveisProf = db.avisosGestao.filter(av =>
+                    String(av.anoLetivo || '2026') === String(db.anoAtual) &&
+                    Array.isArray(av.publicosAlvo) &&
+                    av.publicosAlvo.includes('professores')
+                );
+                const naoLidosProf = visiveisProf.filter(av => !lidosGestao.includes(av.id)).length;
+                atualizarBadgeMenuElemento('comunicados_gestao', naoLidosProf);
+            } else if (usuarioLogado.role === 'aluno') {
+                atualizarBadgeMenuAvisosAluno();
+            }
+        }
+
+        function prepararTelaAvisosGestao() {
+            if (!usuarioLogado || !ROLES_GESTAO_AVISOS.includes(usuarioLogado.role)) return;
+            const infoCargo = INFO_CARGOS_AVISOS_GESTAO[usuarioLogado.role] || INFO_CARGOS_AVISOS_GESTAO.diretor;
+            const primeiro = obterPrimeiroNomeUsuario(usuarioLogado);
+
+            const badgeCargo = document.getElementById('gestao-aviso-badge-cargo');
+            const autorIdent = document.getElementById('gestao-aviso-autor-identificacao');
+            const dicaCargo = document.getElementById('gestao-aviso-dica-cargo');
+            const previewAutor = document.getElementById('aviso-gestao-preview-autor');
+
+            if (badgeCargo) {
+                badgeCargo.textContent = infoCargo.cargoCurto;
+                badgeCargo.className = `px-2.5 py-0.5 text-[10px] font-extrabold rounded-full uppercase ${infoCargo.badgeClass}`;
+            }
+            if (autorIdent) {
+                autorIdent.textContent = `Emissor autenticado: ${primeiro} (${usuarioLogado.nome}) • ${infoCargo.cargoCompleto}`;
+            }
+            if (dicaCargo) {
+                dicaCargo.textContent = infoCargo.dica;
+            }
+            if (previewAutor) {
+                previewAutor.textContent = `${primeiro} (${usuarioLogado.nome}) — ${infoCargo.cargoCurto}`;
+            }
+
+            if (!document.getElementById('aviso-gestao-edit-id').value) {
+                const catPadraoPorRole = {
+                    diretor: 'Diretoria / Institucional',
+                    secretario: 'Secretaria / Documentação',
+                    coordenador: 'Coordenação / Pedagógico',
+                    admin_ti: 'TI / Sistema e Acesso'
+                };
+                const selCat = document.getElementById('aviso-gestao-categoria');
+                if (selCat && catPadraoPorRole[usuarioLogado.role]) {
+                    selCat.value = catPadraoPorRole[usuarioLogado.role];
+                }
+            }
+            atualizarOpcoesSubfiltroGestao();
+        }
+
+        function selecionarTodosPublicosGestao() {
+            document.getElementById('pub-gestao-admins').checked = true;
+            document.getElementById('pub-gestao-professores').checked = true;
+            document.getElementById('pub-gestao-alunos').checked = true;
+            atualizarOpcoesSubfiltroGestao();
+        }
+
+        function atualizarOpcoesSubfiltroGestao() {
+            const chkAlunos = document.getElementById('pub-gestao-alunos');
+            const boxSub = document.getElementById('box-gestao-subfiltro-alunos');
+            if (chkAlunos && boxSub) {
+                boxSub.classList.toggle('hidden', !chkAlunos.checked);
+            }
+        }
+
+        function aplicarModeloRapidoAvisoGestao() {
+            if (!usuarioLogado || !ROLES_GESTAO_AVISOS.includes(usuarioLogado.role)) return;
+            const infoCargo = INFO_CARGOS_AVISOS_GESTAO[usuarioLogado.role];
+            if (!infoCargo || !infoCargo.exemplo) return;
+
+            cancelarEdicaoAvisoGestao();
+            document.getElementById('aviso-gestao-titulo').value = infoCargo.exemplo.titulo;
+            document.getElementById('aviso-gestao-categoria').value = infoCargo.exemplo.categoria;
+            document.getElementById('aviso-gestao-urgencia').value = infoCargo.exemplo.urgencia;
+            document.getElementById('pub-gestao-admins').checked = infoCargo.exemplo.publicos.includes('admins');
+            document.getElementById('pub-gestao-professores').checked = infoCargo.exemplo.publicos.includes('professores');
+            document.getElementById('pub-gestao-alunos').checked = infoCargo.exemplo.publicos.includes('alunos');
+            document.getElementById('aviso-gestao-mensagem').value = infoCargo.exemplo.mensagem;
+            atualizarOpcoesSubfiltroGestao();
+        }
+
+        function cancelarEdicaoAvisoGestao() {
+            const form = document.getElementById('form-aviso-gestao');
+            if (form) form.reset();
+            document.getElementById('aviso-gestao-edit-id').value = '';
+            document.getElementById('aviso-gestao-form-titulo').innerHTML = `<i data-lucide="send" class="w-4 h-4 text-amber-400"></i> Novo Comunicado Oficial`;
+            document.getElementById('btn-submit-aviso-gestao').innerHTML = `<i data-lucide="megaphone" class="w-4 h-4"></i> Publicar Comunicado Oficial`;
+            document.getElementById('btn-cancelar-edicao-aviso-gestao').classList.add('hidden');
+            prepararTelaAvisosGestao();
+            lucide.createIcons();
+        }
+
+        document.getElementById('form-aviso-gestao').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!usuarioLogado || !ROLES_GESTAO_AVISOS.includes(usuarioLogado.role)) return;
+            garantirEstruturaAvisos();
+
+            const publicosAlvo = [];
+            if (document.getElementById('pub-gestao-admins').checked) publicosAlvo.push('admins');
+            if (document.getElementById('pub-gestao-professores').checked) publicosAlvo.push('professores');
+            if (document.getElementById('pub-gestao-alunos').checked) publicosAlvo.push('alunos');
+
+            if (publicosAlvo.length === 0) {
+                alert('Selecione pelo menos um público-alvo (Administradores, Professores, Alunos ou Todos).');
+                return;
+            }
+
+            const editId = document.getElementById('aviso-gestao-edit-id').value.trim();
+            const titulo = document.getElementById('aviso-gestao-titulo').value.trim();
+            const categoria = document.getElementById('aviso-gestao-categoria').value;
+            const urgencia = document.getElementById('aviso-gestao-urgencia').value;
+            const segmentoAlunos = publicosAlvo.includes('alunos')
+                ? (document.getElementById('aviso-gestao-segmento-alunos').value || 'todos_alunos')
+                : '';
+            const mensagem = document.getElementById('aviso-gestao-mensagem').value.trim();
+
+            const agora = new Date();
+            const dataHoraFormatada = agora.toLocaleString('pt-BR');
+            const anterior = editId ? db.avisosGestao.find(x => x.id === editId) : null;
+            const infoCargo = INFO_CARGOS_AVISOS_GESTAO[usuarioLogado.role] || { cargoCurto: 'Gestão', cargoCompleto: 'Gestão Institucional' };
+            const primeiro = obterPrimeiroNomeUsuario(usuarioLogado);
+
+            const avisoGestaoObj = {
+                id: editId || `avg_${Date.now()}`,
+                titulo,
+                mensagem,
+                categoria,
+                urgencia,
+                publicosAlvo,
+                segmentoAlunos,
+                autorId: anterior ? anterior.autorId : usuarioLogado.id,
+                autorNome: anterior ? anterior.autorNome : `${primeiro} (${usuarioLogado.nome})`,
+                autorRole: anterior ? anterior.autorRole : usuarioLogado.role,
+                autorCargo: anterior ? anterior.autorCargo : infoCargo.cargoCurto,
+                autorCargoCompleto: anterior ? anterior.autorCargoCompleto : infoCargo.cargoCompleto,
+                anoLetivo: anterior ? (anterior.anoLetivo || db.anoAtual) : db.anoAtual,
+                criadoEm: anterior ? anterior.criadoEm : agora.toISOString(),
+                atualizadoEm: editId ? agora.toISOString() : null,
+                dataHoraFormatada: anterior ? `${anterior.dataHoraFormatada || dataHoraFormatada}${editId ? ' (editado)' : ''}` : dataHoraFormatada
+            };
+
+            if (editId && anterior) {
+                const idx = db.avisosGestao.findIndex(x => x.id === editId);
+                db.avisosGestao[idx] = avisoGestaoObj;
+            } else {
+                db.avisosGestao.unshift(avisoGestaoObj);
+            }
+
+            await salvarNaNuvem();
+            cancelarEdicaoAvisoGestao();
+            renderizarAvisosGestao();
+            atualizarBadgesMenusAvisos();
+        });
+
+        function editarAvisoGestao(id) {
+            garantirEstruturaAvisos();
+            if (!usuarioLogado || !ROLES_GESTAO_AVISOS.includes(usuarioLogado.role)) return;
+            const av = db.avisosGestao.find(x => x.id === id);
+            if (!av) return;
+
+            if (av.autorId && av.autorId !== usuarioLogado.id && usuarioLogado.role !== 'diretor' && usuarioLogado.role !== 'admin_ti') {
+                alert('Você só pode editar comunicados publicados pelo seu próprio usuário.');
+                return;
+            }
+
+            document.getElementById('aviso-gestao-edit-id').value = av.id;
+            document.getElementById('aviso-gestao-titulo').value = av.titulo || '';
+            document.getElementById('aviso-gestao-categoria').value = av.categoria || 'Diretoria / Institucional';
+            document.getElementById('aviso-gestao-urgencia').value = av.urgencia || 'Normal';
+            const pubs = Array.isArray(av.publicosAlvo) ? av.publicosAlvo : [];
+            document.getElementById('pub-gestao-admins').checked = pubs.includes('admins');
+            document.getElementById('pub-gestao-professores').checked = pubs.includes('professores');
+            document.getElementById('pub-gestao-alunos').checked = pubs.includes('alunos');
+            atualizarOpcoesSubfiltroGestao();
+            if (av.segmentoAlunos) {
+                document.getElementById('aviso-gestao-segmento-alunos').value = av.segmentoAlunos;
+            }
+            document.getElementById('aviso-gestao-mensagem').value = av.mensagem || '';
+
+            document.getElementById('aviso-gestao-form-titulo').innerHTML = `<i data-lucide="edit-2" class="w-4 h-4 text-amber-400"></i> Editar Comunicado Oficial`;
+            document.getElementById('btn-submit-aviso-gestao').innerHTML = `<i data-lucide="save" class="w-4 h-4"></i> Salvar Alterações`;
+            document.getElementById('btn-cancelar-edicao-aviso-gestao').classList.remove('hidden');
+            lucide.createIcons();
+            document.getElementById('form-aviso-gestao').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        async function excluirAvisoGestao(id) {
+            garantirEstruturaAvisos();
+            if (!usuarioLogado || !ROLES_GESTAO_AVISOS.includes(usuarioLogado.role)) return;
+            const av = db.avisosGestao.find(x => x.id === id);
+            if (!av) return;
+
+            if (av.autorId && av.autorId !== usuarioLogado.id && usuarioLogado.role !== 'diretor' && usuarioLogado.role !== 'admin_ti') {
+                alert('Você só pode excluir comunicados publicados pelo seu próprio usuário.');
+                return;
+            }
+            if (!confirm('Deseja realmente remover este comunicado oficial da gestão?')) return;
+
+            db.avisosGestao = db.avisosGestao.filter(x => x.id !== id);
+            Object.keys(db.avisosGestaoLidos || {}).forEach(userKey => {
+                if (Array.isArray(db.avisosGestaoLidos[userKey])) {
+                    db.avisosGestaoLidos[userKey] = db.avisosGestaoLidos[userKey].filter(itemId => itemId !== id);
+                }
+            });
+
+            if (document.getElementById('aviso-gestao-edit-id').value === id) {
+                cancelarEdicaoAvisoGestao();
+            }
+
+            await salvarNaNuvem();
+            renderizarAvisosGestao();
+            atualizarBadgesMenusAvisos();
+        }
+
+        function descreverPublicoAlvoGestao(av) {
+            const pubs = Array.isArray(av.publicosAlvo) ? av.publicosAlvo : [];
+            if (pubs.length === 3 && (!av.segmentoAlunos || av.segmentoAlunos === 'todos_alunos')) {
+                return 'Todos (Administradores, Professores e Alunos)';
+            }
+            const nomes = [];
+            if (pubs.includes('admins')) nomes.push('Administradores (Gestão & TI)');
+            if (pubs.includes('professores')) nomes.push('Professores');
+            if (pubs.includes('alunos')) {
+                const seg = av.segmentoAlunos && av.segmentoAlunos !== 'todos_alunos' ? ` (${av.segmentoAlunos.toUpperCase()})` : ' (Todos)';
+                nomes.push(`Alunos${seg}`);
+            }
+            return nomes.join(' • ') || 'Público não especificado';
+        }
+
+        function obterEstiloCargoGestao(role) {
+            const info = INFO_CARGOS_AVISOS_GESTAO[role];
+            return info ? info.badgeClass : 'bg-slate-800 text-white';
+        }
+
+        function renderizarAvisosGestao() {
+            garantirEstruturaAvisos();
+            const listaEl = document.getElementById('lista-avisos-gestao');
+            const badgeTotal = document.getElementById('badge-total-avisos-gestao');
+            if (!listaEl || !usuarioLogado) return;
+
+            const filtroCargo = document.getElementById('filtro-aviso-gestao-cargo') ? document.getElementById('filtro-aviso-gestao-cargo').value : 'todos';
+            const filtroPublico = document.getElementById('filtro-aviso-gestao-publico') ? document.getElementById('filtro-aviso-gestao-publico').value : 'todos';
+
+            const filtrados = db.avisosGestao.filter(av => {
+                if (String(av.anoLetivo || '2026') !== String(db.anoAtual)) return false;
+                if (filtroCargo !== 'todos' && av.autorRole !== filtroCargo) return false;
+                if (filtroPublico !== 'todos' && (!Array.isArray(av.publicosAlvo) || !av.publicosAlvo.includes(filtroPublico))) return false;
+                return true;
+            });
+
+            if (badgeTotal) badgeTotal.textContent = `${filtrados.length} aviso(s)`;
+
+            if (filtrados.length === 0) {
+                listaEl.innerHTML = `<div class="text-center py-10 text-xs text-slate-400">Nenhum comunicado oficial encontrado para este filtro no ano letivo ${db.anoAtual}.</div>`;
+                lucide.createIcons();
+                return;
+            }
+
+            const chaveLeitura = obterChaveLeituraUsuarioAtual();
+            if (!Array.isArray(db.avisosGestaoLidos[chaveLeitura])) db.avisosGestaoLidos[chaveLeitura] = [];
+            let marcouNovoComoLido = false;
+
+            listaEl.innerHTML = filtrados.map(av => {
+                const dataFmt = av.dataHoraFormatada || (av.criadoEm ? new Date(av.criadoEm).toLocaleString('pt-BR') : '-');
+                const pubLabel = descreverPublicoAlvoGestao(av);
+                const urgClass = obterEstiloUrgencia(av.urgencia === 'Alta Prioridade' ? 'Urgente' : (av.urgencia || 'Normal'));
+                const cargoBadgeClass = obterEstiloCargoGestao(av.autorRole);
+                const podeGerenciar = av.autorId === usuarioLogado.id || usuarioLogado.role === 'diretor' || usuarioLogado.role === 'admin_ti';
+
+                if (Array.isArray(av.publicosAlvo) && av.publicosAlvo.includes('admins') && !db.avisosGestaoLidos[chaveLeitura].includes(av.id)) {
+                    db.avisosGestaoLidos[chaveLeitura].push(av.id);
+                    marcouNovoComoLido = true;
+                }
+
+                return `
+                    <div class="p-4 rounded-xl border ${av.urgencia === 'Alta Prioridade' ? 'border-rose-300 bg-rose-50/25' : 'border-slate-200 bg-slate-50'} space-y-2.5">
+                        <div class="flex flex-wrap items-start justify-between gap-2">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${cargoBadgeClass}">${av.autorCargo || 'Gestão'}</span>
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-blue-100 text-blue-900">${av.categoria || 'Institucional'}</span>
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase border ${urgClass}">${av.urgencia || 'Normal'}</span>
+                                <span class="text-[11px] font-mono text-slate-500">${dataFmt}</span>
+                            </div>
+                            ${podeGerenciar ? `
+                                <div class="flex items-center gap-1">
+                                    <button type="button" onclick="editarAvisoGestao('${av.id}')" title="Editar comunicado" class="p-1.5 text-blue-700 hover:bg-blue-100 rounded-lg cursor-pointer">
+                                        <i data-lucide="edit-2" class="w-4 h-4"></i>
+                                    </button>
+                                    <button type="button" onclick="excluirAvisoGestao('${av.id}')" title="Remover comunicado" class="p-1.5 text-rose-700 hover:bg-rose-100 rounded-lg cursor-pointer">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            ` : ''}
+                        </div>
+
+                        <div>
+                            <h4 class="text-sm font-extrabold text-slate-900 break-words">${av.titulo}</h4>
+                            <p class="text-[11px] font-bold text-indigo-900 mt-0.5 break-words">Público-alvo: ${pubLabel}</p>
+                        </div>
+
+                        <p class="text-xs text-slate-700 whitespace-pre-line leading-relaxed bg-white p-3 rounded-lg border border-slate-200/80">${av.mensagem}</p>
+
+                        <div class="text-[11px] text-slate-500 flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                            <span>Publicado por: <strong class="text-slate-800">${av.autorNome || 'Gestão ITQ'}</strong> • <strong class="text-blue-900">${av.autorCargoCompleto || av.autorCargo || 'Gestão'}</strong></span>
+                            <span>Ano: ${av.anoLetivo || db.anoAtual}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            if (marcouNovoComoLido) {
+                salvarDadosLocais();
+                atualizarBadgesMenusAvisos();
+            }
+            lucide.createIcons();
+        }
+
+        function renderizarMuralComunicadosGestao() {
+            garantirEstruturaAvisos();
+            const listaEl = document.getElementById('lista-mural-comunicados-gestao');
+            const badgeNaoLidos = document.getElementById('prof-gestao-avisos-badge-nao-lidos');
+            if (!listaEl || !usuarioLogado || usuarioLogado.role !== 'professor') return;
+
+            const chaveLeitura = obterChaveLeituraUsuarioAtual();
+            const lidosIds = Array.isArray(db.avisosGestaoLidos[chaveLeitura]) ? db.avisosGestaoLidos[chaveLeitura] : [];
+            const filtroCargo = document.getElementById('filtro-mural-gestao-cargo') ? document.getElementById('filtro-mural-gestao-cargo').value : 'todos';
+
+            const avisosProf = db.avisosGestao.filter(av =>
+                String(av.anoLetivo || '2026') === String(db.anoAtual) &&
+                Array.isArray(av.publicosAlvo) &&
+                av.publicosAlvo.includes('professores')
+            );
+
+            const qtdNaoLidos = avisosProf.filter(av => !lidosIds.includes(av.id)).length;
+            if (badgeNaoLidos) {
+                badgeNaoLidos.textContent = `${qtdNaoLidos} não lido(s)`;
+                badgeNaoLidos.className = qtdNaoLidos > 0
+                    ? 'px-2.5 py-0.5 bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-extrabold rounded-full'
+                    : 'px-2.5 py-0.5 bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-extrabold rounded-full';
+            }
+            atualizarBadgesMenusAvisos();
+
+            const filtrados = avisosProf.filter(av => filtroCargo === 'todos' || av.autorRole === filtroCargo);
+            if (filtrados.length === 0) {
+                listaEl.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-400">Nenhum comunicado oficial da gestão direcionado aos professores para este filtro.</div>`;
+                lucide.createIcons();
+                return;
+            }
+
+            listaEl.innerHTML = filtrados.map(av => {
+                const estaLido = lidosIds.includes(av.id);
+                const dataFmt = av.dataHoraFormatada || (av.criadoEm ? new Date(av.criadoEm).toLocaleString('pt-BR') : '-');
+                const urgClass = obterEstiloUrgencia(av.urgencia === 'Alta Prioridade' ? 'Urgente' : (av.urgencia || 'Normal'));
+                const cargoBadgeClass = obterEstiloCargoGestao(av.autorRole);
+
+                return `
+                    <div class="bg-white rounded-2xl border-2 ${estaLido ? 'border-slate-200' : 'border-amber-400 shadow-md'} p-5 space-y-3 transition-all">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                ${!estaLido
+                                    ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-amber-400 text-slate-950">Novo • Não lido</span>`
+                                    : `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800">Lido</span>`
+                                }
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${cargoBadgeClass}">${av.autorCargo || 'Gestão'}</span>
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-blue-100 text-blue-900">${av.categoria || 'Institucional'}</span>
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase border ${urgClass}">${av.urgencia || 'Normal'}</span>
+                                <span class="text-[11px] font-mono text-slate-500">${dataFmt}</span>
+                            </div>
+
+                            <button type="button" onclick="alternarLeituraComunicadoGestaoProf('${av.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors ${estaLido ? 'bg-slate-100 hover:bg-slate-200 text-slate-700' : 'bg-blue-800 hover:bg-blue-900 text-white'}">
+                                <i data-lucide="${estaLido ? 'mail' : 'check'}" class="w-3.5 h-3.5"></i>
+                                <span>${estaLido ? 'Marcar como Não Lido' : 'Marcar como Lido'}</span>
+                            </button>
+                        </div>
+
+                        <div>
+                            <h4 class="text-base font-extrabold text-slate-900 break-words">${av.titulo}</h4>
+                            <p class="text-[11px] font-semibold text-slate-500 mt-0.5">
+                                Emissor Oficial: <strong class="text-slate-800">${av.autorNome || 'Gestão ITQ'}</strong> • <span class="text-blue-900 font-bold">${av.autorCargoCompleto || av.autorCargo || 'Gestão'}</span>
+                            </p>
+                        </div>
+
+                        <div class="p-4 rounded-xl ${estaLido ? 'bg-slate-50 border border-slate-200/80' : 'bg-amber-50/40 border border-amber-200/80'} text-xs text-slate-800 whitespace-pre-line leading-relaxed">
+                            ${av.mensagem}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        async function alternarLeituraComunicadoGestaoProf(avisoId) {
+            garantirEstruturaAvisos();
+            if (!usuarioLogado || usuarioLogado.role !== 'professor') return;
+            const chaveLeitura = obterChaveLeituraUsuarioAtual();
+            if (!Array.isArray(db.avisosGestaoLidos[chaveLeitura])) db.avisosGestaoLidos[chaveLeitura] = [];
+            const idx = db.avisosGestaoLidos[chaveLeitura].indexOf(avisoId);
+            if (idx !== -1) db.avisosGestaoLidos[chaveLeitura].splice(idx, 1);
+            else db.avisosGestaoLidos[chaveLeitura].push(avisoId);
+
+            await salvarNaNuvem();
+            renderizarMuralComunicadosGestao();
+        }
+
+        async function marcarTodosComunicadosGestaoComoLidos() {
+            garantirEstruturaAvisos();
+            if (!usuarioLogado || usuarioLogado.role !== 'professor') return;
+            const chaveLeitura = obterChaveLeituraUsuarioAtual();
+            const visiveisIds = db.avisosGestao
+                .filter(av => String(av.anoLetivo || '2026') === String(db.anoAtual) && Array.isArray(av.publicosAlvo) && av.publicosAlvo.includes('professores'))
+                .map(av => av.id);
+
+            db.avisosGestaoLidos[chaveLeitura] = Array.from(new Set([
+                ...(Array.isArray(db.avisosGestaoLidos[chaveLeitura]) ? db.avisosGestaoLidos[chaveLeitura] : []),
+                ...visiveisIds
+            ]));
+            await salvarNaNuvem();
+            renderizarMuralComunicadosGestao();
         }
 
         function atualizarCamposDestinatarioAviso() {
@@ -5852,10 +6571,41 @@
             return false;
         }
 
+        function avisoGestaoPertenceAoAluno(av, aluno) {
+            if (!av || !aluno) return false;
+            const anoAviso = String(av.anoLetivo || '2026');
+            const anoAluno = String(aluno.anoLetivo || db.anoAtual || '2026');
+            if (anoAviso !== anoAluno) return false;
+            if (!Array.isArray(av.publicosAlvo) || !av.publicosAlvo.includes('alunos')) return false;
+
+            const seg = String(av.segmentoAlunos || 'todos_alunos');
+            const turmaAluno = String(aluno.turma || '');
+            if (seg === 'todos_alunos' || !seg) return true;
+            if (seg === 'ead') return turmaAluno.includes('EAD');
+            if (seg === 'presencial') return turmaAluno.includes('Presencial');
+            if (seg === '1º Ano') return turmaAluno.startsWith('1º Ano');
+            if (seg === '2º Ano') return turmaAluno.startsWith('2º Ano');
+            if (seg === '3º Ano') return turmaAluno.startsWith('3º Ano');
+            return true;
+        }
+
         function obterAvisosVisiveisParaAluno(aluno) {
             garantirEstruturaAvisos();
             if (!aluno) return [];
-            return db.avisosProfessor.filter(av => avisoPertenceAoAluno(av, aluno));
+            const doProf = db.avisosProfessor
+                .filter(av => avisoPertenceAoAluno(av, aluno))
+                .map(av => ({ ...av, _origemAviso: 'professor' }));
+
+            const daGestao = db.avisosGestao
+                .filter(av => avisoGestaoPertenceAoAluno(av, aluno))
+                .map(av => ({
+                    ...av,
+                    _origemAviso: 'gestao',
+                    professorNome: `${av.autorNome || 'Gestão ITQ'} (${av.autorCargo || 'Gestão'})`,
+                    tipoDestinatario: 'gestao_oficial'
+                }));
+
+            return [...daGestao, ...doProf].sort((a, b) => String(b.criadoEm || '').localeCompare(String(a.criadoEm || '')));
         }
 
         function renderizarCentralAvisosAluno() {
@@ -5907,13 +6657,16 @@
             listaEl.innerHTML = filtrados.map(av => {
                 const estaLido = lidosIds.includes(av.id);
                 const dataFmt = av.dataHoraFormatada || (av.criadoEm ? new Date(av.criadoEm).toLocaleString('pt-BR') : '-');
-                const urgClass = obterEstiloUrgencia(av.urgencia || 'Normal');
-                const catClass = obterEstiloCategoria(av.categoria || 'Lembrete');
-                const escopoTexto = av.tipoDestinatario === 'aluno_individual'
-                    ? 'Direcionado ao seu perfil'
-                    : av.tipoDestinatario === 'grupo'
-                        ? (av.grupo || 'Grupo específico')
-                        : `Turma: ${av.turma}`;
+                const ehGestao = av._origemAviso === 'gestao';
+                const urgClass = obterEstiloUrgencia(av.urgencia === 'Alta Prioridade' ? 'Urgente' : (av.urgencia || 'Normal'));
+                const catClass = ehGestao ? obterEstiloCargoGestao(av.autorRole) : obterEstiloCategoria(av.categoria || 'Lembrete');
+                const escopoTexto = ehGestao
+                    ? `Comunicado Oficial (${av.categoria || 'Gestão'})`
+                    : av.tipoDestinatario === 'aluno_individual'
+                        ? 'Direcionado ao seu perfil'
+                        : av.tipoDestinatario === 'grupo'
+                            ? (av.grupo || 'Grupo específico')
+                            : `Turma: ${av.turma}`;
 
                 return `
                     <div class="bg-white rounded-2xl border-2 ${estaLido ? 'border-slate-200' : 'border-amber-400 shadow-md'} p-5 space-y-3 transition-all">
@@ -5937,7 +6690,7 @@
                         <div>
                             <h4 class="text-base font-extrabold text-slate-900 break-words">${av.titulo}</h4>
                             <p class="text-[11px] font-semibold text-slate-500 mt-0.5">
-                                Professor(a): <strong class="text-slate-700">${av.professorNome || 'Docente ITQ'}</strong> • <span class="text-blue-800 font-bold">${escopoTexto}</span>
+                                ${ehGestao ? 'Gestão Oficial:' : 'Professor(a):'} <strong class="text-slate-700">${av.professorNome || 'Docente ITQ'}</strong> • <span class="text-blue-800 font-bold">${escopoTexto}</span>
                             </p>
                         </div>
 

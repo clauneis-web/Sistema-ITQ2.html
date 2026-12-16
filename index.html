@@ -459,7 +459,7 @@
                 </div>
             </header>
 
-            <div id="main-content-scroll" class="flex-1 min-h-0 p-3.5 sm:p-6 overflow-y-auto safe-bottom-mobile">
+            <div id="main-content-scroll" tabindex="0" class="flex-1 min-h-0 p-3.5 sm:p-6 overflow-y-auto safe-bottom-mobile outline-none">
 
                 <!-- VIEW: DASHBOARD -->
                 <section id="view-dashboard" class="space-y-6 fade-in">
@@ -3349,14 +3349,18 @@
             const target = document.getElementById(`view-${viewId}`);
             if (target) target.classList.remove('hidden');
             const mainScroll = document.getElementById('main-content-scroll');
-            if (mainScroll) mainScroll.scrollTop = 0;
+            if (mainScroll) {
+                mainScroll.scrollTop = 0;
+                mainScroll.focus({ preventScroll: true });
+            }
 
             document.querySelectorAll('.nav-btn').forEach(btn => {
                 if (btn.dataset.nav === viewId) {
-                    btn.classList.add('bg-blue-800', 'text-white');
+                    btn.classList.add('bg-blue-800', 'text-white', 'shadow-md', 'ring-1', 'ring-blue-400/40');
                     btn.classList.remove('text-slate-300');
+                    btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
                 } else {
-                    btn.classList.remove('bg-blue-800', 'text-white');
+                    btn.classList.remove('bg-blue-800', 'text-white', 'shadow-md', 'ring-1', 'ring-blue-400/40');
                     btn.classList.add('text-slate-300');
                 }
             });

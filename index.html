@@ -29,6 +29,10 @@
         ::-webkit-scrollbar-track { background: #f1f5f9; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        #sidebar-nav::-webkit-scrollbar { width: 6px; }
+        #sidebar-nav::-webkit-scrollbar-track { background: #0f172a; }
+        #sidebar-nav::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+        #sidebar-nav::-webkit-scrollbar-thumb:hover { background: #475569; }
 
         .hist-editable {
             background: transparent;
@@ -49,6 +53,7 @@
             @page { size: A4 portrait; margin: 6mm; }
             body * { visibility: hidden !important; }
             body { background: white !important; margin: 0 !important; padding: 0 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            #app-container, main, #main-content-scroll { height: auto !important; overflow: visible !important; }
 
             body.printing-historico #historico-print-area,
             body.printing-historico #historico-print-area * { visibility: visible !important; }
@@ -305,10 +310,10 @@
     </div>
 
     <!-- APLICAÇÃO PRINCIPAL -->
-    <div id="app-container" class="hidden flex-1 flex flex-col md:flex-row min-h-screen">
+    <div id="app-container" class="hidden flex-1 flex flex-col md:flex-row min-h-screen md:h-screen md:overflow-hidden">
 
         <!-- SIDEBAR -->
-        <aside class="w-full md:w-72 bg-slate-900 text-slate-300 flex flex-col shrink-0 no-print">
+        <aside class="w-full md:w-72 bg-slate-900 text-slate-300 flex flex-col shrink-0 md:h-full md:overflow-hidden no-print">
             <div class="p-4 border-b border-slate-800 flex items-center justify-between gap-2.5">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center p-1 shadow shrink-0 overflow-hidden">
@@ -352,7 +357,7 @@
                 </div>
             </div>
 
-            <nav id="sidebar-nav" class="flex-1 px-3 py-4 space-y-2 overflow-y-auto"></nav>
+            <nav id="sidebar-nav" class="flex-1 min-h-0 px-3 py-4 space-y-2 overflow-y-auto max-h-60 md:max-h-none border-t border-slate-800/70"></nav>
 
             <div class="p-4 border-t border-slate-800 space-y-2">
                 <button onclick="sincronizarComNuvem(true)" class="w-full py-2 px-3 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-colors">
@@ -372,7 +377,7 @@
         </aside>
 
         <!-- ÁREA DE CONTEÚDO -->
-        <main class="flex-1 flex flex-col min-w-0 bg-slate-50">
+        <main class="flex-1 flex flex-col min-w-0 min-h-0 md:h-full md:overflow-hidden bg-slate-50">
             <header class="bg-white border-b border-slate-200 px-6 py-3.5 flex flex-wrap items-center justify-between gap-4 no-print">
                 <div>
                     <h1 id="page-title" class="text-lg font-extrabold text-slate-900 break-words">Painel Acadêmico</h1>
@@ -394,7 +399,7 @@
                 </div>
             </header>
 
-            <div class="flex-1 p-6 overflow-y-auto">
+            <div id="main-content-scroll" class="flex-1 min-h-0 p-6 overflow-y-auto">
 
                 <!-- VIEW: DASHBOARD -->
                 <section id="view-dashboard" class="space-y-6 fade-in">

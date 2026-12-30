@@ -4826,12 +4826,37 @@
             const aluno = db.alunos.find(a => a.id === alunoId);
             if (!aluno) return;
             iniciarModoValidacaoPublica(aluno.matricula);
+            configurarFlipCarteiraDigital();
         }
+function configurarFlipCarteiraDigital() {
+    const cena = document.getElementById('carteira-flip-scene');
+    const dica = document.getElementById('carteira-flip-dica');
+    if (!cena || cena.dataset.flipBound === 'true') return;
 
+    const alternar = () => {
+        const virada = cena.classList.toggle('is-flipped');
+        cena.setAttribute('aria-pressed', virada ? 'true' : 'false');
+        if (dica) {
+            dica.textContent = virada
+                ? 'Toque na carteira para ver a frente'
+                : 'Toque na carteira para ver o verso';
+        }
+    };
+
+    cena.addEventListener('click', alternar);
+    cena.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            alternar();
+        }
+    });
+    cena.dataset.flipBound = 'true';
+}
         function imprimirCarteirinha() {
             document.body.classList.add('printing-carteirinha');
             window.print();
             document.body.classList.remove('printing-carteirinha');
+    
         }
 
         function renderizarHistorico() {

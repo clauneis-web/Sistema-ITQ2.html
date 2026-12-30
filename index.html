@@ -935,87 +935,90 @@
                         </div>
                     </div>
 
-                    <div id="carteirinha-print-wrapper" class="flex flex-col lg:flex-row items-center justify-center gap-8 py-4">
-                        <div class="id-card-box w-[340px] h-[215px] rounded-2xl bg-gradient-to-br from-blue-950 via-blue-900 to-slate-900 text-white p-4 shadow-xl relative overflow-hidden flex flex-col justify-between border border-blue-700/50">
-                            <div class="flex items-center justify-between border-b border-white/15 pb-2 gap-1.5">
-                                <div class="flex items-center gap-1.5 min-w-0 flex-1">
-                                    <div class="w-8 h-8 rounded-lg bg-white p-1 flex items-center justify-center shrink-0 overflow-hidden">
-                                        <img src="logo-itq.png" alt="Logo ITQ" class="w-full h-full object-contain">
-                                    </div>
-                                    <div class="min-w-0 flex-1">
-                                        <h4 class="text-[9.5px] font-extrabold uppercase tracking-tight leading-tight whitespace-normal break-words">Instituto Teológico Quadrangular</h4>
-                                        <p class="text-[8px] text-amber-300 font-semibold uppercase leading-tight mt-0.5">Identidade Estudantil • ALAGOAS - BRASIL</p>
-                                    </div>
-                                </div>
-                                <div class="w-8 h-8 rounded-lg bg-slate-200 flex items-center justify-center shrink-0 overflow-hidden border border-white/30" title="SGEC Quadrangular">
-                                    <img src="logo-sgec.jpg" alt="Logo SGEC" class="w-full h-full object-cover">
-                                </div>
-                            </div>
-
-                            <div class="my-auto py-1 space-y-1.5">
-                                <div>
-                                    <p class="text-[8px] text-blue-300 uppercase font-bold">Nome do Aluno(a)</p>
-                                    <p id="card-nome" class="text-sm font-extrabold uppercase truncate">--</p>
-                                </div>
-                                <div class="grid grid-cols-2 gap-3">
-                                    <div>
-                                        <p class="text-[8px] text-blue-300 uppercase font-bold">Matrícula</p>
-                                        <p id="card-matricula" class="text-xs font-mono font-bold text-amber-400">--</p>
-                                    </div>
-                                    <div>
-                                        <p class="text-[8px] text-blue-300 uppercase font-bold">CPF</p>
-                                        <p id="card-cpf" class="text-xs font-mono font-semibold tracking-wide">--</p>
-                                    </div>
-                                </div>
-                                <div class="grid grid-cols-3 gap-2">
-                                    <div class="col-span-2">
-                                        <p class="text-[8px] text-blue-300 uppercase font-bold">Curso / Turma</p>
-                                        <p id="card-curso" class="text-xs font-bold truncate">--</p>
-                                    </div>
-                                    <div>
-                                        <p class="text-[8px] text-blue-300 uppercase font-bold">Validade</p>
-                                        <p id="card-validade" class="text-xs font-extrabold text-amber-300">--</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="flex items-center justify-between text-[9px] text-blue-200 border-t border-white/15 pt-1.5">
-                                <span>Ano Letivo: <strong id="card-ano" class="text-white">2026</strong></span>
-                                <span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 rounded font-bold uppercase text-[8px]">Válida em Território Nacional</span>
-                            </div>
+                  <div id="carteirinha-print-wrapper" class="flex flex-col items-center justify-center gap-3 py-4">
+    <div id="carteira-flip-scene" class="carteira-flip-scene" role="button" tabindex="0" aria-label="Carteira digital, toque para virar" aria-pressed="false">
+        <div class="carteira-flip-inner">
+            <div class="carteira-face-3d id-card-box w-[340px] h-[215px] rounded-2xl bg-gradient-to-br from-blue-950 via-blue-900 to-slate-900 text-white p-4 shadow-xl overflow-hidden flex flex-col justify-between border border-blue-700/50">
+                <div class="flex items-center justify-between border-b border-white/15 pb-2 gap-1.5">
+                    <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                        <div class="w-8 h-8 rounded-lg bg-white p-1 flex items-center justify-center shrink-0 overflow-hidden">
+                            <img src="logo-itq.png" alt="Logo ITQ" class="w-full h-full object-contain">
                         </div>
-
-                        <div class="id-card-box w-[340px] h-[215px] rounded-2xl bg-white text-slate-800 p-5 shadow-xl relative overflow-hidden flex flex-col justify-between border border-slate-300">
-                            <div class="border-b border-slate-200 pb-2 flex items-start justify-between gap-2">
-                                <div>
-                                    <p class="text-[9px] font-extrabold text-blue-950 uppercase">Validação Digital On-line</p>
-                                    <p class="text-[9px] text-slate-500 leading-tight mt-0.5">Aponte a câmera do celular para o QR Code ao lado para verificar a autenticidade e situação cadastral em tempo real.</p>
-                                </div>
-                                <img src="logo-sgec.jpg" alt="Logo SGEC" class="w-8 h-8 rounded object-cover shrink-0 border border-slate-200">
-                            </div>
-
-                            <div class="flex items-center gap-4 my-auto">
-                                <div class="p-1.5 bg-white border-2 border-slate-800 rounded-xl shrink-0">
-                                    <img id="card-qrcode-img" src="" alt="QR Code de Validação" class="w-24 h-24 object-contain">
-                                </div>
-                                <div class="space-y-1.5 text-[9px] min-w-0 flex-1">
-                                    <div>
-                                        <p class="font-bold text-slate-400 uppercase">URL de Verificação:</p>
-                                        <p id="card-url-texto" class="font-mono text-[8px] text-blue-800 break-all leading-tight">--</p>
-                                    </div>
-                                    <div>
-                                        <p class="font-bold text-slate-400 uppercase">Diretoria Acadêmica</p>
-                                        <div class="h-5 border-b border-slate-400 w-32 mt-1"></div>
-                                        <p id="card-verso-diretor" class="text-[8px] text-slate-500">Assinatura Autorizada - ITQ</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="text-[8px] text-slate-400 text-center border-t border-slate-200 pt-1.5">
-                                Documento pessoal e intransferível • Válido até <strong id="card-verso-validade" class="text-slate-600">--</strong>.
-                            </div>
+                        <div class="min-w-0 flex-1">
+                            <h4 class="text-[9.5px] font-extrabold uppercase tracking-tight leading-tight whitespace-normal break-words">Instituto Teológico Quadrangular</h4>
+                            <p class="text-[8px] text-amber-300 font-semibold uppercase leading-tight mt-0.5">Identidade Estudantil • ALAGOAS - BRASIL</p>
                         </div>
                     </div>
+                    <div class="w-8 h-8 rounded-lg bg-slate-200 flex items-center justify-center shrink-0 overflow-hidden border border-white/30" title="SGEC Quadrangular">
+                        <img src="logo-sgec.jpg" alt="Logo SGEC" class="w-full h-full object-cover">
+                    </div>
+                </div>
+                <div class="my-auto py-1 space-y-1.5">
+                    <div>
+                        <p class="text-[8px] text-blue-300 uppercase font-bold">Nome do Aluno(a)</p>
+                        <p id="card-nome" class="text-sm font-extrabold uppercase truncate">--</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <p class="text-[8px] text-blue-300 uppercase font-bold">Matrícula</p>
+                            <p id="card-matricula" class="text-xs font-mono font-bold text-amber-400">--</p>
+                        </div>
+                        <div>
+                            <p class="text-[8px] text-blue-300 uppercase font-bold">CPF</p>
+                            <p id="card-cpf" class="text-xs font-mono font-semibold tracking-wide">--</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div class="col-span-2">
+                            <p class="text-[8px] text-blue-300 uppercase font-bold">Curso / Turma</p>
+                            <p id="card-curso" class="text-xs font-bold truncate">--</p>
+                        </div>
+                        <div>
+                            <p class="text-[8px] text-blue-300 uppercase font-bold">Validade</p>
+                            <p id="card-validade" class="text-xs font-extrabold text-amber-300">--</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between text-[9px] text-blue-200 border-t border-white/15 pt-1.5">
+                    <span>Ano Letivo: <strong id="card-ano" class="text-white">2026</strong></span>
+                    <span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 rounded font-bold uppercase text-[8px]">Válida em Território Nacional</span>
+                </div>
+            </div>
+
+            <div class="carteira-face-3d carteira-face-verso id-card-box w-[340px] h-[215px] rounded-2xl bg-white text-slate-800 p-5 shadow-xl overflow-hidden flex flex-col justify-between border border-slate-300">
+                <div class="border-b border-slate-200 pb-2 flex items-start justify-between gap-2">
+                    <div>
+                        <p class="text-[9px] font-extrabold text-blue-950 uppercase">Validação Digital On-line</p>
+                        <p class="text-[9px] text-slate-500 leading-tight mt-0.5">Aponte a câmera do celular para o QR Code ao lado para verificar a autenticidade e situação cadastral em tempo real.</p>
+                    </div>
+                    <img src="logo-sgec.jpg" alt="Logo SGEC" class="w-8 h-8 rounded object-cover shrink-0 border border-slate-200">
+                </div>
+                <div class="flex items-center gap-4 my-auto">
+                    <div class="p-1.5 bg-white border-2 border-slate-800 rounded-xl shrink-0">
+                        <img id="card-qrcode-img" src="" alt="QR Code de Validação" class="w-24 h-24 object-contain">
+                    </div>
+                    <div class="space-y-1.5 text-[9px] min-w-0 flex-1">
+                        <div>
+                            <p class="font-bold text-slate-400 uppercase">URL de Verificação:</p>
+                            <p id="card-url-texto" class="font-mono text-[8px] text-blue-800 break-all leading-tight">--</p>
+                        </div>
+                        <div>
+                            <p class="font-bold text-slate-400 uppercase">Diretoria Acadêmica</p>
+                            <div class="h-5 border-b border-slate-400 w-32 mt-1"></div>
+                            <p id="card-verso-diretor" class="text-[8px] text-slate-500">Assinatura Autorizada - ITQ</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-[8px] text-slate-400 text-center border-t border-slate-200 pt-1.5">
+                    Documento pessoal e intransferível • Válido até <strong id="card-verso-validade" class="text-slate-600">--</strong>.
+                </div>
+            </div>
+        </div>
+    </div>
+    <p id="carteira-flip-dica" class="text-[11px] font-semibold text-slate-500 no-print">
+        Toque na carteira para ver o verso
+    </p>
+</div>
                 </section>
 
                 <!-- VIEW: HISTÓRICO ESCOLAR (MODELO OFICIAL ITQ A4 EDITÁVEL) -->

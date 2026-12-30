@@ -79,22 +79,22 @@
                 border: 1px solid #cbd5e1 !important;
                 page-break-inside: avoid !important;
             }
-.carteira-flip-scene {
-    perspective: 1200px;
+#carteira-flip-scene.carteira-flip-scene {
+    perspective: 1200px !important;
     width: 100%;
     max-width: 340px;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
 }
-.carteira-flip-inner {
+#carteira-flip-scene .carteira-flip-inner {
     position: relative;
     width: 340px;
     height: 215px;
-    transform-style: preserve-3d;
-    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    transform-style: preserve-3d !important;
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
-.carteira-flip-scene.is-flipped .carteira-flip-inner {
-    transform: rotateY(180deg);
+#carteira-flip-scene.is-flipped .carteira-flip-inner {
+    transform: rotateY(180deg) !important;
 }
 .carteira-face-3d {
     position: absolute;
